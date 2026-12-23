@@ -77,6 +77,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #matches{position:absolute;inset:calc(100% + 6px) 0 auto;background:var(--surface);border:1px solid var(--line);max-height:65vh;overflow:auto;box-shadow:0 12px 35px #0e312122;border-radius:10px;z-index:4;padding:6px}
 #matches button,#matches p{display:grid;gap:3px;width:100%;text-align:left;padding:10px 14px;overflow-wrap:anywhere}
 #matches span{color:var(--muted);font-size:13px}
+body:has(#components:focus-within){overscroll-behavior:contain}
 #top{max-width:1450px;margin:auto;padding:30px clamp(20px,3vw,60px) 54px}
 h1,#chapter-title{font-size:clamp(29px,2.65vw,42px);line-height:1.14;letter-spacing:-.043em;font-weight:700;margin-bottom:24px;overflow-wrap:anywhere}
 h2,#topic-reader h2{font-size:clamp(23px,2vw,32px);letter-spacing:-.035em;margin:0 0 16px}
@@ -238,9 +239,104 @@ details p,#github-login p{color:var(--muted)}
 </section>
 <section id="macros" class="view" hidden><h1>Библиотека макросов</h1><div id="library"></div></section>
 <section id="calc" class="view" hidden><h1>Инженерные расчёты</h1><div id="calculators" class="pdmgrid"></div></section>
+<section id="components" class="view" aria-label="Подбор комплектующих" hidden></section>
 <section id="history" class="view" hidden><h1>История изменений</h1><div id="versions"></div></section>
 <section id="bin" class="view" hidden><h1>Корзина</h1><div id="discarded"></div></section>
 </main></div></div>
+<template id="rings-template">
+<style>
+*{box-sizing:border-box}:host{display:block;container-type:inline-size;--green:var(--blue);--dark:#103e34;color:var(--ink);background:var(--paper);font:15px/1.45 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}button,input,select,a{font:inherit;color:inherit}button,select,a{cursor:pointer}button,a{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;background:var(--surface);text-decoration:none;border:1px solid var(--line);font-size:14px;font-weight:600;min-height:38px;border-radius:8px;padding:7px 13px}button:hover,a:hover{color:var(--green);background:var(--soft)}button:disabled{opacity:.42;cursor:default}button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e8a747;outline-offset:2px}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row,.spread{display:flex;align-items:center;gap:12px}.spread{justify-content:space-between}
+.download{background:#10714c;color:white;border-color:transparent}.download:hover{background:#09593b;color:white}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2.4vw,36px);line-height:1.2;letter-spacing:-.7px}h2{font-size:18px;letter-spacing:-.25px}h3{font-size:16px}
+.kicker{font-size:14px;font-weight:650;color:var(--green);margin-bottom:5px}.kicker span{font-weight:400;color:var(--muted);margin-left:10px}
+.controls{margin:21px 0 18px;display:grid;grid-template-columns:235px 1fr 1.4fr;gap:28px;background:var(--dark);padding:21px 26px 24px;color:white;border-radius:15px;align-items:start}
+label,.label{display:block;color:#c6e5d8;font-weight:500;font-size:14px;margin-bottom:8px}
+.step,.spec{display:flex;align-items:center;height:46px}.step,select{background:white;color:#172822;color-scheme:light;border-radius:8px;overflow:hidden}
+.step button{height:100%;padding:0 12px;border:0;border-radius:0;color:#10714c;background:white;font-size:21px}.step button:first-child{border-right:1px solid var(--line)}.step button:last-child{border-left:1px solid var(--line)}
+.step input{font-size:22px;font-weight:650;width:100%;min-width:0;text-align:center;border:0;outline-offset:-3px}
+.step span{font-size:15px;color:#546b62;margin:0 10px}.step:focus-within{box-shadow:0 0 0 3px #79d6ac}
+select{height:46px;border:0;width:100%;padding:0 10px;font-size:15px;font-weight:550}
+.spec{justify-content:space-between;gap:8px}.spec strong{font-size:clamp(16px,1.42vw,21px);line-height:1.2;overflow-wrap:anywhere;letter-spacing:.1px}
+#copy{height:44px;background:#d3f6db;color:#123e32;border:0}#copy:hover{background:white}
+.board{display:grid;grid-template-columns:minmax(0,1.53fr) minmax(390px,1fr);align-items:start;gap:18px}
+.panel,dialog{border:1px solid var(--line);background:var(--surface);border-radius:14px;box-shadow:0 3px 6px #19322504;overflow:hidden}
+.bar{padding:16px 21px;border-bottom:1px solid var(--line)}.flat{background:transparent;color:var(--green);border:none;min-height:32px;padding:4px 7px}
+#draw{background-color:#fcfefd;background-image:linear-gradient(#e9efed 1px, transparent 1px),linear-gradient(90deg,#e9efed 1px, transparent 1px);background-size:22px 22px;display:flex;gap:0;align-items:center;justify-content:center;padding:8px 0}
+#draw svg{display:block;width:50%;max-height:390px}.axis{stroke:#748680;stroke-width:1;stroke-dasharray:13 4 2 4}
+.dim{color:#00634b}.dim path{stroke:currentColor;fill:none;stroke-width:1.4}.dim text{font:bold 16px 'Segoe UI',sans-serif;fill:currentColor;paint-order:stroke;stroke:#fcfefd;stroke-width:5px;stroke-linejoin:round}
+.dim.hot,.dim:hover{color:#c14a08}.dim.hot path,.dim:hover path{stroke-width:2.5}.caption{font-size:14px;font-weight:600;fill:#536d64}
+.foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:10px 19px}
+.tabs{display:flex;gap:18px;padding:0 20px;border-bottom:1px solid var(--line)}.tabs button{color:var(--muted);background:none;min-height:65px;border:0;border-bottom:3px solid transparent;border-radius:0;padding:2px 3px 0;font-size:16px}
+.tabs [aria-pressed=true]{color:var(--green);border-bottom-color:var(--green)}.tabs small{margin-left:auto;align-self:center;color:var(--muted)}
+table{border-collapse:collapse;width:100%;text-align:left}td,th{border-bottom:1px solid var(--line);padding:11px 8px}td:first-child,th:first-child{padding-left:20px}td:last-child,th:last-child{padding-right:20px;text-align:right}
+#dims td:first-child{color:var(--green);width:53px;font:bold italic 18px Georgia}#dims td:last-child{font-weight:650;font-size:16px}#dims small{color:var(--muted);display:block;font-weight:400;font-size:13px}#dims tr.hot,#dims tr:hover{background:var(--soft)}
+.note{padding:13px 20px;font-size:13px;color:var(--muted);line-height:1.55}.note strong{color:var(--ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:16px}.stats>div{padding:16px 20px}.stats>div+div{border-left:1px solid var(--line)}.stats strong{font-size:22px;display:block;margin-bottom:3px}.stats span{color:var(--muted);font-size:14px}
+.stats details{grid-column:1/-1;border-top:1px solid var(--line);padding:12px 20px;font-size:14px}summary{cursor:pointer;font-weight:600;color:var(--green)}details p{margin:9px 0;color:var(--muted)}
+.end{font-size:13px;color:var(--muted);margin-top:20px;align-items:baseline;flex-wrap:wrap}
+#empty{text-align:center;padding:50px 18px}#empty p{color:var(--muted);margin:10px 0 18px}#empty button{margin:5px}
+dialog{width:min(1280px,96%);max-width:96vw;padding:0;max-height:94dvh;color:inherit}dialog::backdrop{background:#092b26aa}
+.scroll{overflow:auto;max-height:70dvh}.scroll th{position:sticky;top:0;background:var(--soft);z-index:1}.scroll table{font-size:14px;white-space:nowrap}.scroll td,.scroll th{padding:8px 12px;text-align:right}.scroll tr:hover,.scroll tr.active{background:var(--soft);cursor:pointer}.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;background:var(--soft)}.scroll th:first-child{z-index:2}.scroll td button{min-width:64px;color:var(--green);min-height:34px;padding:3px}
+#filter{width:150px;padding:8px;border:1px solid #aac2b6;border-radius:8px}.scroll tr.active button{background:#10714c;color:white}
+#canvas{position:relative;margin:auto;width:100%;max-width:1890px}#canvas img{width:100%;display:block}#mark{position:absolute;background:#45df7938;border:1px solid #169958;border-radius:3px;pointer-events:none}
+#scan .scroll{background:#dce3e0;height:68dvh}#scan select{width:auto;background:var(--surface);color:var(--ink);height:37px;border:1px solid var(--line)}.tools{flex-wrap:wrap;gap:6px}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--dark);color:white;padding:13px 20px;border-radius:9px;box-shadow:0 6px 20px #0002;text-align:center}
+@container (max-width:1110px){.controls{grid-template-columns:190px 1fr 1.3fr;gap:18px;padding:20px}.spec button span{display:none}.board{grid-template-columns:minmax(0,1.3fr) minmax(350px,1fr)}#dims td{font-size:14px}.foot{flex-wrap:wrap;gap:4px}}
+@container (max-width:890px){.board{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1.5fr;gap:14px}.controls>div:last-child{grid-column:1/-1}.spec button span{display:inline}.spec strong{font-size:18px}.spec{height:auto}.label{margin-bottom:2px}.title{flex-wrap:wrap}.bar{padding:12px 16px}#scan .bar{flex-wrap:wrap}.tabs button{min-height:53px}}
+@container (max-width:620px){.kicker span{font-size:12px;margin-left:3px}.controls{margin-top:14px;grid-template-columns:1fr;padding:16px;gap:12px}label{margin-bottom:4px}.spec button span{display:none}.spec strong{font-size:16px}#draw{flex-direction:column}#draw svg{width:100%;max-height:317px}.bar{gap:4px;padding:12px}.bar h2{font-size:16px}.bar button{font-size:13px}.stats>div{padding:12px}.stats strong{font-size:19px}.stats span{font-size:13px}.stats details{padding:12px}.foot{padding:10px 13px}.tabs{gap:13px;padding:0 12px}#catalog .bar{flex-wrap:wrap}#filter{width:100px}#scan .scroll{height:60dvh}.tools button{padding:6px 9px}#dims td:first-child{padding-left:13px;width:44px}#dims td:last-child{padding-right:13px}.end{gap:6px}.row{gap:6px}#scan .bar h2{width:100%}}
+
+.title,.tools{flex-wrap:wrap}
+@container (min-width:1000px){.spec button span{display:inline}}
+.title .row{flex-wrap:wrap;gap:8px}
+.step button:hover{background:#e6f4eb}
+.step input:focus-visible{outline-offset:-3px}
+#toast{z-index:10}
+#scanError{color:#172822;padding:20px}
+@container (max-width:620px){
+  .title .row>*{font-size:13px;padding:7px 9px;gap:5px}
+  .title .row{gap:6px}
+  .kicker span{display:inline-block}
+}
+@container (max-width:370px){
+  #catalog .bar h2{width:100%}
+  .bar{flex-wrap:wrap}
+  #dims td{padding:8px 4px}
+}
+</style>
+<div class="spread title"><div><div class="kicker">ГОСТ 13942-86 <span>Эксцентрические кольца для валов</span></div><h1>Наружные стопорные кольца</h1></div>
+<div class="row"><button id="all" data-icon="table">Все типоразмеры (81)</button><a class="download" href="./Файлы/ГОСТы/ГОСТ 13942-86.pdf" download="ГОСТ 13942-86.pdf" data-icon="download">Скачать ГОСТ</a></div></div>
+<section class="controls">
+<div><label for="diam">Диаметр вала (штока)</label><div class="step"><button id="prev" aria-label="Предыдущий диаметр">−</button><span>⌀</span><input id="diam" value="50" inputmode="decimal" maxlength="12" autocomplete="off" aria-label="Диаметр вала в миллиметрах"><span>мм</span><button id="next" aria-label="Следующий диаметр">+</button></div></div>
+<div><label for="steel">Исполнение по примеру на с. 8</label><select id="steel"><option>А · 65Г без покрытия</option><option>В · 60С2А, Кд6.хр</option></select></div>
+<div><div class="label">Обозначение для спецификации</div><div class="spec"><strong id="name" aria-live="polite"></strong><button id="copy" aria-label="Копировать обозначение" data-icon="copy"><span>Копировать</span></button></div></div>
+</section>
+<section class="panel" id="empty" hidden role="status"></section>
+<div class="board" id="board">
+<div>
+<section class="panel"><div class="spread bar"><h2>Кольцо и канавка</h2><button class="flat" data-page="2" data-icon="expand">Чертёж ГОСТа</button></div>
+<div id="draw"></div>
+<div class="foot spread"><span>Размеры в мм · Схема без масштаба</span><button id="verify" class="flat" data-icon="book"><span></span></button></div>
+</section>
+<section class="stats panel"><div><strong id="weight"></strong><span>Теоретическая масса кольца</span></div><div><strong id="force"></strong><span>Допускаемая осевая нагрузка*</span></div>
+<details><summary>* Условия для табличной нагрузки</summary>
+<p>Рабочие кромки кольца острые. Углы у основания и наружная кромка канавки, а также прилегающая к кольцу поверхность детали выполнены без скруглений и фасок. Деталь установлена на валу без зазора. Предел прочности материала вала не менее 300 Н/мм².</p><p>Проверьте эти условия для своего узла. Подбор по диаметру не проверяет прочность конструкции.</p><button class="flat" data-page="7">Примечание 3 на с. 7</button></details>
+</section>
+</div>
+<section class="panel"><div class="tabs"><button id="groove" aria-pressed="true">Канавка</button><button id="ring" aria-pressed="false">Кольцо</button><small>мм</small></div>
+<table aria-label="Размеры"><tbody id="dims"></tbody></table><div class="note" id="info"></div>
+</section>
+</div>
+<div class="end spread"><span>ГОСТ 13942-86 с изменением № 1 · Технические требования по ГОСТ 13944-86</span><button class="flat" data-page="1" data-icon="book">Открыть документ · 10 стр.</button></div>
+
+<dialog id="catalog" aria-label="Все типоразмеры"><div class="bar spread"><h2>Типоразмеры</h2><div class="row"><input id="filter" placeholder="⌀ вала" aria-label="Фильтр по диаметру" type="search" inputmode="numeric"><button data-close aria-label="Закрыть" data-icon="close"></button></div></div><div class="scroll"><table><thead><tr id="columns"></tr></thead><tbody id="list"></tbody></table></div><div class="note">Выберите диаметр в первом столбце. Размеры в мм, нагрузка по примечанию 3 на с. 7. Прочерк означает, что размер не задан.</div></dialog>
+<dialog id="scan" aria-label="Страницы ГОСТа"><div class="bar spread"><h2 id="scanTitle"></h2><div class="row tools"><select id="pages" aria-label="Страница документа"></select><button id="zoomout" aria-label="Уменьшить">−</button><button id="zoomin" aria-label="Увеличить">+</button><button data-close aria-label="Закрыть" data-icon="close"></button></div></div>
+<div class="scroll"><p id="scanError" role="status" hidden>Не удалось открыть скан. Откройте PDF по ссылке ниже или проверьте папку «Файлы» рядом с памяткой.</p><div id="canvas"><img alt="Скан страницы ГОСТ 13942-86" id="printed"><div id="mark"></div></div></div>
+<div class="foot spread"><span>ГОСТ 13942-86 · Скан из PDF</span><a href="./Файлы/ГОСТы/ГОСТ 13942-86.pdf" download="ГОСТ 13942-86.pdf" data-icon="download">Скачать PDF</a></div></dialog>
+<div id="toast" role="status" hidden></div>
+</template>
 <dialog id="github-login" aria-labelledby="github-caption">
   <h2 id="github-caption">Вход редактора</h2>
   <p>Для публикации нужен персональный ключ GitHub с доступом к <strong>Lyt9i/pamyatka</strong> и правом <strong>Contents → Read and write</strong>.</p>
@@ -709,6 +805,7 @@ function startGuide() {
     file:"M5 2h10l4 4v16H5ZM14 2v5h5M9 12h6M9 16h6",
     folder:"M2 5h8l2 3h10v12H2Z",
     macro:"M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18",
+    ring:"M9 18.5a7 7 0 1 1 6 0l1 3a10 10 0 1 0-8 0Z",
     calc:"M5 2h14v20H5ZM8 6h8v3H8ZM8 13h.5m3.3 0h.5m3.3 0h.5M8 17h.5m3.3 0h.5m3.3 0h.5",
     time:"M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v6l4 2",
     help:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01",
@@ -882,6 +979,7 @@ function startGuide() {
     nav.append(node("h3","Инструменты"));
     item("Макросы","macro","macros");
     item("Расчёты","calc","calc");
+    item("Подбор комплектующих","ring","components");
     item("История изменений","time","history");
     if (currentSection()) el("chapter-title").textContent=currentSection().name;
     if (hosted && !session && !toggle.querySelector("svg")) toggle.prepend(icon("user"));
@@ -901,6 +999,7 @@ function startGuide() {
     if (page==="home") home();
     if (page==="pdm") {sectionEditor();readTopic();editTopic();}
     if (page==="calc") calculators();
+    if (page==="components") showRings();
     if (page==="macros") library();
     if (page==="history") historyView();
     if (page==="bin") showBin();
@@ -1378,6 +1477,242 @@ function startGuide() {
     "Объём":{"л":1,"см³":0.001,"м³":1000,"мм³":1e-6},
     "Масса":{"кг":1,"т":1000,"г":0.001}
   };
+  // ГОСТ 13942-86, с. 3–7, 9. Размеры в мм, нагрузка в кН, масса одного кольца в г.
+  function showRings() {
+    const host=el("components");
+    if(host.shadowRoot)return;
+    const root=host.attachShadow({mode:"open"});
+    root.append(el("rings-template").content.cloneNode(true));
+    const rows=[
+      {"d":4,"d2":3.5,"d3":4.96,"b":0.9,"a":2.2,"D":8.8,"d1":3.6,"load":0.6,"mass":0.021,"plus":0.075,"minus":0.15,"d4":1,"s":0.4,"l":null,"r2":null,"r1":1.6,"e":0.17,"tol":0.075,"m":0.5,"h":0.6,"page":3,"index":0},
+      {"d":5,"d2":4.5,"d3":6.16,"b":1.1,"a":2.5,"D":10.7,"d1":4.6,"load":0.75,"mass":0.066,"plus":0.075,"minus":0.15,"d4":1,"s":0.6,"l":null,"r2":null,"r1":1.6,"e":0.27,"tol":0.075,"m":0.7,"h":0.6,"page":3,"index":1},
+      {"d":6,"d2":5.4,"d3":7.34,"b":1.3,"a":2.7,"D":12.2,"d1":5.6,"load":0.9,"mass":0.107,"plus":0.075,"minus":0.15,"d4":1.15,"s":0.7,"l":null,"r2":null,"r1":1.8,"e":0.33,"tol":0.075,"m":0.8,"h":0.6,"page":3,"index":2},
+      {"d":7,"d2":6.4,"d3":8.54,"b":1.4,"a":3.1,"D":13.8,"d1":6.6,"load":1.06,"mass":0.14,"plus":0.09,"minus":0.18,"d4":1.2,"s":0.8,"l":null,"r2":null,"r1":2,"e":0.33,"tol":0.09,"m":0.9,"h":0.6,"page":3,"index":3},
+      {"d":8,"d2":7.2,"d3":9.3,"b":1.5,"a":3.2,"D":15.2,"d1":7.5,"load":1.52,"mass":0.44,"plus":0.09,"minus":0.18,"d4":1.2,"s":1,"l":null,"r2":null,"r1":2,"e":0.45,"tol":0.09,"m":1.2,"h":0.75,"page":3,"index":4},
+      {"d":9,"d2":8.2,"d3":10.6,"b":1.7,"a":3.3,"D":16.4,"d1":8.5,"load":1.68,"mass":0.46,"plus":0.09,"minus":0.18,"d4":1.2,"s":1,"l":null,"r2":null,"r1":2,"e":0.5,"tol":0.09,"m":1.2,"h":0.75,"page":3,"index":5},
+      {"d":10,"d2":9.2,"d3":11.8,"b":1.8,"a":3.3,"D":17.6,"d1":9.5,"load":1.96,"mass":0.49,"plus":0.15,"minus":0.3,"d4":1.5,"s":1,"l":2,"r2":1,"r1":1.5,"e":0.5,"tol":0.09,"m":1.2,"h":0.75,"page":3,"index":6},
+      {"d":11,"d2":10.2,"d3":12.8,"b":1.8,"a":3.3,"D":18.6,"d1":10.5,"load":2.77,"mass":0.51,"plus":0.18,"minus":0.36,"d4":1.5,"s":1,"l":3,"r2":1,"r1":2,"e":0.5,"tol":0.11,"m":1.2,"h":1.1,"page":3,"index":7},
+      {"d":12,"d2":11.0,"d3":13.6,"b":1.8,"a":3.3,"D":19.6,"d1":11.3,"load":3.39,"mass":0.52,"plus":0.18,"minus":0.36,"d4":1.7,"s":1,"l":3,"r2":1,"r1":2,"e":0.5,"tol":0.11,"m":1.2,"h":1.1,"page":3,"index":8},
+      {"d":13,"d2":11.9,"d3":14.7,"b":2.0,"a":3.4,"D":20.8,"d1":12.2,"load":3.96,"mass":0.55,"plus":0.18,"minus":0.36,"d4":1.7,"s":1,"l":3,"r2":1,"r1":2,"e":0.6,"tol":0.11,"m":1.2,"h":1.2,"page":3,"index":9},
+      {"d":14,"d2":12.9,"d3":15.9,"b":2.1,"a":3.5,"D":22.0,"d1":13.2,"load":4.27,"mass":0.6,"plus":0.18,"minus":0.36,"d4":1.7,"s":1,"l":3,"r2":1,"r1":2,"e":0.6,"tol":0.11,"m":1.2,"h":1.2,"page":3,"index":10},
+      {"d":15,"d2":13.8,"d3":17.0,"b":2.2,"a":3.6,"D":23.2,"d1":14.1,"load":5.13,"mass":0.639,"plus":0.18,"minus":0.36,"d4":1.7,"s":1,"l":3,"r2":1,"r1":2,"e":0.6,"tol":0.11,"m":1.2,"h":1.4,"page":3,"index":11},
+      {"d":16,"d2":14.7,"d3":17.9,"b":2.2,"a":3.7,"D":24.4,"d1":15.0,"load":6.08,"mass":1.043,"plus":0.18,"minus":0.36,"d4":1.7,"s":1.2,"l":3,"r2":1,"r1":2.5,"e":0.6,"tol":0.11,"m":1.4,"h":1.5,"page":3,"index":12},
+      {"d":17,"d2":15.7,"d3":19.1,"b":2.3,"a":3.8,"D":25.6,"d1":16.0,"load":6.47,"mass":1.058,"plus":0.18,"minus":0.36,"d4":1.7,"s":1.2,"l":3,"r2":1,"r1":2.5,"e":0.6,"tol":0.11,"m":1.4,"h":1.5,"page":3,"index":13},
+      {"d":18,"d2":16.5,"d3":19.9,"b":2.4,"a":3.9,"D":26.8,"d1":16.8,"load":8.15,"mass":1.117,"plus":0.18,"minus":0.36,"d4":2,"s":1.2,"l":3,"r2":1,"r1":2.5,"e":0.7,"tol":0.11,"m":1.4,"h":1.8,"page":3,"index":14},
+      {"d":19,"d2":17.5,"d3":21.1,"b":2.5,"a":3.9,"D":27.8,"d1":17.8,"load":8.66,"mass":1.447,"plus":0.18,"minus":0.36,"d4":2,"s":1.2,"l":3,"r2":1,"r1":2.5,"e":0.7,"tol":0.11,"m":1.4,"h":1.8,"page":3,"index":15},
+      {"d":20,"d2":18.2,"d3":21.8,"b":2.6,"a":4.0,"D":29.0,"d1":18.6,"load":10.6,"mass":1.665,"plus":0.21,"minus":0.42,"d4":2,"s":1.2,"l":3,"r2":1,"r1":3,"e":0.8,"tol":0.21,"m":1.4,"h":2.1,"page":3,"index":16},
+      {"d":22,"d2":20.2,"d3":24.2,"b":2.8,"a":4.2,"D":31.4,"d1":20.6,"load":11.7,"mass":1.885,"plus":0.21,"minus":0.42,"d4":2,"s":1.2,"l":3,"r2":1,"r1":3,"e":0.8,"tol":0.21,"m":1.4,"h":2.1,"page":3,"index":17},
+      {"d":23,"d2":21.1,"d3":25.3,"b":2.9,"a":4.3,"D":32.4,"d1":21.5,"load":12.7,"mass":2.0,"plus":0.21,"minus":0.42,"d4":2,"s":1.2,"l":3,"r2":1,"r1":3,"e":0.8,"tol":0.21,"m":1.4,"h":2.3,"page":4,"index":0},
+      {"d":24,"d2":22.1,"d3":26.3,"b":3.0,"a":4.4,"D":33.8,"d1":22.5,"load":13.7,"mass":2.004,"plus":0.21,"minus":0.42,"d4":2,"s":1.2,"l":3,"r2":1,"r1":3,"e":0.9,"tol":0.21,"m":1.4,"h":2.3,"page":4,"index":1},
+      {"d":25,"d2":23.1,"d3":27.3,"b":3.0,"a":4.4,"D":34.8,"d1":23.5,"load":14.2,"mass":2.684,"plus":0.21,"minus":0.42,"d4":2,"s":1.2,"l":3,"r2":1,"r1":3,"e":0.9,"tol":0.21,"m":1.4,"h":2.3,"page":4,"index":2},
+      {"d":26,"d2":24.0,"d3":28.2,"b":3.1,"a":4.5,"D":36.0,"d1":24.5,"load":14.9,"mass":2.782,"plus":0.21,"minus":0.42,"d4":2,"s":1.2,"l":3,"r2":1,"r1":3,"e":1,"tol":0.21,"m":1.4,"h":2.3,"page":4,"index":3},
+      {"d":28,"d2":25.8,"d3":30.2,"b":3.2,"a":4.7,"D":38.4,"d1":26.5,"load":16.0,"mass":2.892,"plus":0.21,"minus":0.42,"d4":2,"s":1.2,"l":3,"r2":1,"r1":3,"e":1,"tol":0.21,"m":1.4,"h":2.3,"page":4,"index":4},
+      {"d":29,"d2":26.8,"d3":31.6,"b":3.4,"a":4.8,"D":39.6,"d1":27.5,"load":16.7,"mass":2.992,"plus":0.21,"minus":0.42,"d4":2,"s":1.2,"l":3,"r2":1,"r1":3,"e":1,"tol":0.21,"m":1.4,"h":2.3,"page":4,"index":5},
+      {"d":30,"d2":27.8,"d3":32.8,"b":3.5,"a":5.0,"D":41.0,"d1":28.5,"load":17.1,"mass":3.102,"plus":0.21,"minus":0.42,"d4":2,"s":1.2,"l":3,"r2":1,"r1":3,"e":1,"tol":0.21,"m":1.4,"h":2.3,"page":4,"index":6},
+      {"d":32,"d2":29.5,"d3":34.5,"b":3.6,"a":5.2,"D":43.4,"d1":30.2,"load":22.0,"mass":3.342,"plus":0.21,"minus":0.42,"d4":2.5,"s":1.2,"l":3,"r2":2,"r1":3,"e":1.1,"tol":0.25,"m":1.4,"h":2.7,"page":4,"index":7},
+      {"d":34,"d2":31.4,"d3":36.8,"b":3.8,"a":5.4,"D":45.8,"d1":32.0,"load":22.3,"mass":3.552,"plus":0.25,"minus":0.5,"d4":2.5,"s":1.2,"l":3,"r2":2,"r1":3,"e":1.1,"tol":0.25,"m":1.4,"h":2.7,"page":4,"index":8},
+      {"d":35,"d2":32.2,"d3":37.6,"b":3.9,"a":5.6,"D":47.2,"d1":33.0,"load":26.7,"mass":6.3,"plus":0.25,"minus":0.5,"d4":2.5,"s":1.7,"l":5,"r2":2,"r1":3,"e":1.2,"tol":0.25,"m":1.9,"h":3,"page":4,"index":9},
+      {"d":36,"d2":33.0,"d3":38.6,"b":4.0,"a":5.6,"D":48.2,"d1":34.0,"load":27.4,"mass":6.563,"plus":0.25,"minus":0.5,"d4":2.5,"s":1.7,"l":5,"r2":2,"r1":3,"e":1.2,"tol":0.25,"m":1.9,"h":3,"page":4,"index":10},
+      {"d":37,"d2":34.0,"d3":39.8,"b":4.1,"a":5.7,"D":49.2,"d1":35.0,"load":28.2,"mass":6.763,"plus":0.25,"minus":0.5,"d4":2.5,"s":1.7,"l":5,"r2":2,"r1":3,"e":1.2,"tol":0.25,"m":1.9,"h":3,"page":4,"index":11},
+      {"d":38,"d2":35.0,"d3":40.6,"b":4.2,"a":5.8,"D":50.6,"d1":36.0,"load":29.0,"mass":6.963,"plus":0.25,"minus":0.5,"d4":2.5,"s":1.7,"l":5,"r2":2,"r1":3,"e":1.4,"tol":0.25,"m":1.9,"h":3,"page":4,"index":12},
+      {"d":40,"d2":36.5,"d3":42.5,"b":4.4,"a":6.0,"D":53.0,"d1":37.5,"load":39.0,"mass":7.267,"plus":0.39,"minus":0.78,"d4":2.5,"s":1.7,"l":5,"r2":2,"r1":3,"e":1.4,"tol":0.25,"m":1.9,"h":3.8,"page":4,"index":13},
+      {"d":42,"d2":38.5,"d3":44.7,"b":4.5,"a":6.5,"D":56.0,"d1":39.5,"load":40.0,"mass":7.564,"plus":0.39,"minus":0.78,"d4":2.5,"s":1.7,"l":5,"r2":2,"r1":3,"e":1.4,"tol":0.25,"m":1.9,"h":3.8,"page":4,"index":14},
+      {"d":45,"d2":41.5,"d3":48.1,"b":4.7,"a":6.7,"D":59.4,"d1":42.5,"load":42.9,"mass":8.067,"plus":0.39,"minus":0.78,"d4":2.5,"s":1.7,"l":5,"r2":2,"r1":3,"e":1.4,"tol":0.25,"m":1.9,"h":3.8,"page":4,"index":15},
+      {"d":46,"d2":42.5,"d3":49.3,"b":4.8,"a":6.8,"D":61.4,"d1":43.5,"load":43.9,"mass":8.367,"plus":0.39,"minus":0.78,"d4":2.5,"s":1.7,"l":5,"r2":2,"r1":3,"e":1.4,"tol":0.25,"m":1.9,"h":3.8,"page":4,"index":16},
+      {"d":48,"d2":44.5,"d3":51.7,"b":5.0,"a":6.9,"D":62.8,"d1":45.5,"load":45.7,"mass":8.767,"plus":0.39,"minus":0.78,"d4":2.5,"s":1.7,"l":5,"r2":2,"r1":3,"e":1.4,"tol":0.25,"m":1.9,"h":3.8,"page":4,"index":17},
+      {"d":50,"d2":45.8,"d3":53.0,"b":5.1,"a":6.9,"D":64.8,"d1":47.0,"load":57.0,"mass":12.994,"plus":0.39,"minus":0.78,"d4":2.5,"s":2,"l":5,"r2":2,"r1":4,"e":1.5,"tol":0.25,"m":2.2,"h":4.5,"page":5,"index":0},
+      {"d":52,"d2":47.8,"d3":55.2,"b":5.2,"a":7.0,"D":67.0,"d1":49.0,"load":59.4,"mass":13.494,"plus":0.39,"minus":0.78,"d4":2.5,"s":2,"l":5,"r2":2,"r1":4,"e":1.5,"tol":0.25,"m":2.2,"h":4.5,"page":5,"index":1},
+      {"d":54,"d2":49.8,"d3":57.4,"b":5.3,"a":7.0,"D":68.0,"d1":51.0,"load":61.7,"mass":13.794,"plus":0.39,"minus":0.78,"d4":2.5,"s":2,"l":6,"r2":2,"r1":4,"e":1.5,"tol":0.3,"m":2.2,"h":4.5,"page":5,"index":2},
+      {"d":55,"d2":50.8,"d3":58.6,"b":5.4,"a":7.2,"D":70.4,"d1":52.0,"load":62.9,"mass":14.294,"plus":0.46,"minus":0.92,"d4":2.5,"s":2,"l":6,"r2":2,"r1":4,"e":1.5,"tol":0.3,"m":2.2,"h":4.5,"page":5,"index":3},
+      {"d":56,"d2":51.8,"d3":59.8,"b":5.5,"a":7.3,"D":71.6,"d1":53.0,"load":64.0,"mass":14.594,"plus":0.46,"minus":0.92,"d4":2.5,"s":2,"l":6,"r2":2,"r1":4,"e":1.5,"tol":0.3,"m":2.2,"h":4.5,"page":5,"index":4},
+      {"d":58,"d2":53.8,"d3":61.6,"b":5.6,"a":7.3,"D":73.6,"d1":55.0,"load":66.4,"mass":15.094,"plus":0.46,"minus":0.92,"d4":2.5,"s":2,"l":6,"r2":2,"r1":4,"e":1.7,"tol":0.3,"m":2.2,"h":4.5,"page":5,"index":5},
+      {"d":60,"d2":55.8,"d3":64.0,"b":5.8,"a":7.4,"D":75.8,"d1":57.0,"load":68.8,"mass":15.494,"plus":0.46,"minus":0.92,"d4":2.5,"s":2,"l":6,"r2":2,"r1":4,"e":1.7,"tol":0.3,"m":2.2,"h":4.5,"page":5,"index":6},
+      {"d":62,"d2":57.8,"d3":66.4,"b":6.0,"a":7.5,"D":78.0,"d1":59.0,"load":71.1,"mass":15.994,"plus":0.46,"minus":0.92,"d4":2.5,"s":2,"l":6,"r2":2,"r1":4,"e":1.7,"tol":0.3,"m":2.2,"h":4.5,"page":5,"index":7},
+      {"d":65,"d2":60.8,"d3":70.0,"b":6.3,"a":7.8,"D":81.6,"d1":62.0,"load":74.7,"mass":20.445,"plus":0.46,"minus":0.92,"d4":3,"s":2.5,"l":6,"r2":2,"r1":4,"e":1.7,"tol":0.3,"m":2.8,"h":4.5,"page":5,"index":8},
+      {"d":68,"d2":63.6,"d3":73.2,"b":6.5,"a":8.0,"D":85.0,"d1":65.0,"load":78.2,"mass":25.883,"plus":0.46,"minus":0.92,"d4":3,"s":2.5,"l":6,"r2":2,"r1":4,"e":1.7,"tol":0.3,"m":2.8,"h":4.5,"page":5,"index":9},
+      {"d":70,"d2":65.6,"d3":75.4,"b":6.6,"a":8.1,"D":87.2,"d1":67.0,"load":80.6,"mass":26.683,"plus":0.46,"minus":0.92,"d4":3,"s":2.5,"l":6,"r2":2,"r1":4,"e":1.7,"tol":0.3,"m":2.8,"h":4.5,"page":5,"index":10},
+      {"d":72,"d2":67.6,"d3":77.8,"b":6.8,"a":8.2,"D":89.4,"d1":69.0,"load":82.9,"mass":27.483,"plus":0.46,"minus":0.92,"d4":3,"s":2.5,"l":6,"r2":2,"r1":4,"e":1.7,"tol":0.3,"m":2.8,"h":4.5,"page":5,"index":11},
+      {"d":75,"d2":70.6,"d3":80.6,"b":7.0,"a":8.4,"D":92.8,"d1":72.0,"load":86.4,"mass":28.614,"plus":0.46,"minus":0.92,"d4":3,"s":2.5,"l":6,"r2":2,"r1":4,"e":2,"tol":0.3,"m":2.8,"h":4.5,"page":5,"index":12},
+      {"d":78,"d2":73.5,"d3":84.1,"b":7.3,"a":8.6,"D":96.2,"d1":75.0,"load":90.0,"mass":31.914,"plus":0.46,"minus":0.92,"d4":3,"s":2.5,"l":6,"r2":2,"r1":4,"e":2,"tol":0.3,"m":2.8,"h":4.5,"page":5,"index":13},
+      {"d":80,"d2":75.0,"d3":85.8,"b":7.4,"a":8.6,"D":98.2,"d1":76.5,"load":107.0,"mass":34.914,"plus":0.46,"minus":0.92,"d4":3,"s":2.5,"l":6,"r2":2,"r1":4,"e":2,"tol":0.3,"m":2.8,"h":5.3,"page":5,"index":14},
+      {"d":82,"d2":77.0,"d3":88.2,"b":7.6,"a":8.7,"D":101.0,"d1":78.5,"load":109.0,"mass":36.214,"plus":0.46,"minus":0.92,"d4":3,"s":2.5,"l":6,"r2":2,"r1":4,"e":2,"tol":0.3,"m":2.8,"h":5.3,"page":5,"index":15},
+      {"d":85,"d2":79.5,"d3":91.1,"b":7.8,"a":8.7,"D":104.0,"d1":81.5,"load":114.0,"mass":37.114,"plus":0.46,"minus":0.92,"d4":3.5,"s":2.5,"l":6,"r2":2,"r1":4,"e":2,"tol":0.35,"m":2.8,"h":5.3,"page":5,"index":16},
+      {"d":88,"d2":82.5,"d3":94.5,"b":8.0,"a":8.8,"D":107.0,"d1":84.5,"load":118.0,"mass":38.414,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":6,"r2":2,"r1":4,"e":2,"tol":0.35,"m":3.4,"h":5.3,"page":6,"index":0},
+      {"d":90,"d2":84.5,"d3":96.5,"b":8.2,"a":8.8,"D":109.0,"d1":86.5,"load":121.0,"mass":47.615,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":6,"r2":2,"r1":4,"e":2.2,"tol":0.35,"m":3.4,"h":5.3,"page":6,"index":1},
+      {"d":92,"d2":86.5,"d3":98.7,"b":8.3,"a":8.8,"D":110.0,"d1":88.5,"load":124.0,"mass":48.007,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":6,"r2":2,"r1":4,"e":2.2,"tol":0.35,"m":3.4,"h":5.3,"page":6,"index":2},
+      {"d":95,"d2":89.5,"d3":102.3,"b":8.6,"a":9.4,"D":115.0,"d1":91.5,"load":128.0,"mass":49.607,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":6,"r2":2,"r1":4,"e":2.2,"tol":0.35,"m":3.4,"h":5.3,"page":6,"index":3},
+      {"d":98,"d2":92.5,"d3":105.9,"b":8.9,"a":9.5,"D":120.0,"d1":94.5,"load":132.0,"mass":50.207,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":6,"r2":2,"r1":4,"e":2.2,"tol":0.35,"m":3.4,"h":5.3,"page":6,"index":4},
+      {"d":100,"d2":94.5,"d3":108.1,"b":9.0,"a":9.6,"D":121.0,"d1":96.5,"load":135.0,"mass":50.671,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":8,"r2":3,"r1":4,"e":2.2,"tol":0.35,"m":3.4,"h":5.3,"page":6,"index":5},
+      {"d":102,"d2":95.0,"d3":108.2,"b":9.1,"a":9.7,"D":126.0,"d1":97.0,"load":195.0,"mass":55.071,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":8,"r2":3,"r1":4,"e":2.5,"tol":0.54,"m":3.4,"h":7.5,"page":6,"index":6},
+      {"d":105,"d2":98.0,"d3":111.6,"b":9.3,"a":9.9,"D":128.0,"d1":100.0,"load":204.0,"mass":66.871,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":8,"r2":3,"r1":4,"e":2.5,"tol":0.54,"m":3.4,"h":7.5,"page":6,"index":7},
+      {"d":108,"d2":101.0,"d3":114.8,"b":9.4,"a":10.0,"D":129.0,"d1":103.0,"load":207.0,"mass":68.671,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":8,"r2":3,"r1":4,"e":2.5,"tol":0.54,"m":3.4,"h":7.5,"page":6,"index":8},
+      {"d":110,"d2":103.0,"d3":117.2,"b":9.6,"a":10.1,"D":132.0,"d1":105.0,"load":211.0,"mass":70.071,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":8,"r2":3,"r1":4,"e":2.5,"tol":0.54,"m":3.4,"h":7.5,"page":6,"index":9},
+      {"d":112,"d2":105.0,"d3":119.4,"b":9.7,"a":10.2,"D":133.0,"d1":107.0,"load":215.0,"mass":71.271,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":8,"r2":3,"r1":4,"e":2.5,"tol":0.54,"m":3.4,"h":7.5,"page":6,"index":10},
+      {"d":115,"d2":108.0,"d3":122.6,"b":9.8,"a":10.6,"D":138.0,"d1":110.0,"load":221.0,"mass":73.28,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":8,"r2":3,"r1":4,"e":2.5,"tol":0.54,"m":3.4,"h":7.5,"page":6,"index":11},
+      {"d":120,"d2":113.0,"d3":128.4,"b":10.2,"a":11.0,"D":143.0,"d1":115.0,"load":223.0,"mass":76.57,"plus":0.54,"minus":1.08,"d4":3.5,"s":3,"l":8,"r2":3,"r1":4,"e":2.5,"tol":0.54,"m":3.4,"h":7.5,"page":6,"index":12},
+      {"d":125,"d2":118.0,"d3":133.2,"b":10.4,"a":11.4,"D":149.0,"d1":120.0,"load":240.0,"mass":79.825,"plus":0.54,"minus":1.08,"d4":4,"s":3,"l":8,"r2":3,"r1":5,"e":2.8,"tol":0.63,"m":3.4,"h":7.5,"page":6,"index":13},
+      {"d":130,"d2":122.5,"d3":138.3,"b":10.7,"a":11.6,"D":155.0,"d1":125.0,"load":250.0,"mass":92.325,"plus":0.63,"minus":1.26,"d4":4,"s":3,"l":8,"r2":3,"r1":5,"e":2.8,"tol":0.63,"m":3.4,"h":7.5,"page":6,"index":14},
+      {"d":135,"d2":127.5,"d3":143.9,"b":11.0,"a":11.8,"D":160.0,"d1":130.0,"load":260.0,"mass":95.925,"plus":0.63,"minus":1.26,"d4":4,"s":3,"l":8,"r2":3,"r1":5,"e":2.8,"tol":0.63,"m":3.4,"h":7.5,"page":6,"index":15},
+      {"d":140,"d2":132.5,"d3":149.3,"b":11.2,"a":12.0,"D":165.0,"d1":135.0,"load":270.0,"mass":101.925,"plus":0.63,"minus":1.26,"d4":4,"s":3,"l":8,"r2":3,"r1":5,"e":2.8,"tol":0.63,"m":3.4,"h":7.5,"page":6,"index":16},
+      {"d":145,"d2":137.5,"d3":154.9,"b":11.5,"a":12.2,"D":171.0,"d1":140.0,"load":280.0,"mass":103.025,"plus":0.63,"minus":1.26,"d4":4,"s":3,"l":8,"r2":3,"r1":5,"e":2.8,"tol":0.63,"m":3.4,"h":7.5,"page":6,"index":17},
+      {"d":150,"d2":142.5,"d3":160.5,"b":11.8,"a":13.0,"D":177.0,"d1":145.0,"load":289.0,"mass":106.675,"plus":0.63,"minus":1.26,"d4":4,"s":3,"l":8,"r2":3,"r1":5,"e":2.8,"tol":0.63,"m":3.4,"h":7.5,"page":7,"index":0},
+      {"d":155,"d2":147.5,"d3":165.3,"b":12.0,"a":13.0,"D":182.0,"d1":150.0,"load":299.0,"mass":110.075,"plus":0.63,"minus":1.26,"d4":4,"s":3,"l":8,"r2":3,"r1":5,"e":3.1,"tol":0.63,"m":3.4,"h":7.5,"page":7,"index":1},
+      {"d":160,"d2":152.5,"d3":170.7,"b":12.2,"a":13.3,"D":188.0,"d1":155.0,"load":308.0,"mass":113.675,"plus":0.63,"minus":1.26,"d4":4,"s":3,"l":8,"r2":3,"r1":5,"e":3.1,"tol":0.63,"m":3.4,"h":7.5,"page":7,"index":2},
+      {"d":165,"d2":157.0,"d3":175.8,"b":12.5,"a":13.5,"D":193.0,"d1":160.0,"load":318.0,"mass":117.175,"plus":0.63,"minus":1.26,"d4":4,"s":3,"l":8,"r2":3,"r1":5,"e":3.1,"tol":0.63,"m":3.4,"h":7.5,"page":7,"index":3},
+      {"d":170,"d2":162.0,"d3":181.6,"b":12.9,"a":null,"D":197.0,"d1":165.0,"load":328.0,"mass":120.875,"plus":0.63,"minus":1.26,"d4":4,"s":3,"l":8,"r2":null,"r1":null,"e":3.1,"tol":0.63,"m":3.4,"h":7.5,"page":7,"index":4},
+      {"d":175,"d2":167.0,"d3":186.6,"b":12.9,"a":null,"D":202.0,"d1":170.0,"load":338.0,"mass":124.374,"plus":0.63,"minus":1.26,"d4":4,"s":3,"l":8,"r2":null,"r1":null,"e":3.1,"tol":0.63,"m":3.4,"h":7.5,"page":7,"index":5},
+      {"d":180,"d2":172.0,"d3":192.8,"b":13.5,"a":null,"D":208.0,"d1":175.0,"load":347.0,"mass":127.87,"plus":0.63,"minus":1.26,"d4":4,"s":3,"l":8,"r2":null,"r1":null,"e":3.1,"tol":0.63,"m":3.4,"h":7.5,"page":7,"index":6},
+      {"d":185,"d2":177.0,"d3":197.8,"b":13.5,"a":null,"D":213.0,"d1":180.0,"load":358.0,"mass":131.57,"plus":0.63,"minus":1.26,"d4":4,"s":3,"l":8,"r2":null,"r1":null,"e":3.1,"tol":0.63,"m":3.4,"h":7.5,"page":7,"index":7},
+      {"d":190,"d2":182.0,"d3":203.8,"b":14.0,"a":null,"D":219.0,"d1":185.0,"load":368.0,"mass":134.96,"plus":0.72,"minus":1.44,"d4":4,"s":3,"l":8,"r2":null,"r1":null,"e":3.1,"tol":0.72,"m":3.4,"h":7.5,"page":7,"index":8},
+      {"d":200,"d2":192.0,"d3":213.8,"b":14.0,"a":null,"D":229.0,"d1":195.0,"load":387.0,"mass":142.07,"plus":0.72,"minus":1.44,"d4":4,"s":3,"l":8,"r2":null,"r1":null,"e":3.1,"tol":0.72,"m":3.4,"h":7.5,"page":7,"index":9}
+    ];
+    const $=id=>root.getElementById(id);
+    // Browsers can open file: PDFs in a viewer instead of downloading them.
+    if (location.protocol==='file:') root.querySelectorAll('a[download]').forEach(a=>{
+     a.target='_blank';a.rel='noopener';a.textContent='Открыть PDF';
+    });
+    const icons={download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',table:'M3 4h18v16H3zM3 10h18M3 15h18M10 10v10',copy:'M8 8h12v13H8zM15 5V3H4v13h1',expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',close:'M5 5l14 14M19 5 5 19'};
+    root.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+icons[el.dataset.icon]+'"/></svg>'));
+    const fmt=(x,n=1)=>x==null?'—':x.toLocaleString('ru-RU',{minimumFractionDigits:n,maximumFractionDigits:Math.max(n,3),useGrouping:false});
+    let current,tab='groove',timer;
+    function message(t){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=t;timer=setTimeout(()=>$('toast').hidden=true,2400)}
+    function dim(key,path,x,y,text,angle=0){
+     return `<g data-key="${key}" class="dim"><path d="${path}"/><text text-anchor="middle" transform="translate(${x} ${y}) rotate(${angle})">${text}</text></g>`
+    }
+    const horizontal=(x1,x2,y)=>`M${x1} ${y}H${x2}m-8 -3 8 3 -8 3M${x1+8} ${y-3}l-8 3 8 3`;
+    const vertical=(x,y1,y2)=>`M${x} ${y1}V${y2}m-3 -8 3 8 3 -8M${x-3} ${y1+8}l3 -8 3 8`;
+    function draw(r){
+     const small=r.d<=9,big=r.d>=170;
+     const main=`M144 276A113 113 0 1 1 244 276`;
+     const outline=main+' '+(small?'Q237 284 229 293L216 296V286a6 6 0 0 0 0-12L216 270Q228 269 238 265':big?'L204 290V270Q224 269 238 265':'Q237 280 237 289Q237 305 220 305Q204 305 204 285L204 278Q204 271 212 270Q227 269 238 265')+' A96 96 0 1 0 150 265 '+(small?'Q160 269 172 270V274a6 6 0 0 0 0 12V296L159 293Q151 284 144 276Z':big?'Q164 269 184 270V290L144 276Z':'Q161 269 176 270Q184 271 184 278L184 285Q184 305 168 305Q151 305 151 289Q151 280 144 276Z');
+     const holes=small?'': [168,220].map(x=>`M${x-7} ${big?279:287}a7 7 0 1 0 14 0a7 7 0 1 0 -14 0`).join('');
+     const ring=`<svg role="img" aria-label="Кольцо в свободном состоянии" viewBox="0 0 388 365">
+     <defs><linearGradient id="metal" x1="0" x2="0.9" y1="0.05" y2="1"><stop stop-color="#293b42"/><stop offset=".18" stop-color="#8c9ea2"/><stop offset=".32" stop-color="#475c62"/><stop offset=".57" stop-color="#283941"/><stop offset=".75" stop-color="#83969b"/><stop offset=".93" stop-color="#2b4147"/></linearGradient></defs>
+     <path fill-rule="evenodd" d="${outline+holes}" fill="#173035" transform="translate(0 3)"/>
+     <path fill-rule="evenodd" d="${outline+holes}" fill="url(#metal)" stroke="#192e32" stroke-width="1.6"/>
+     <path d="M194 50V316M54 174H334" class="axis"/>
+     ${dim('d3','M81 167V24M307 167V24'+horizontal(81,307,31),194,25,'d₃ ≈ '+fmt(r.d3))}
+     ${dim('d2',horizontal(98,290,180),194,166,'d₂ = '+fmt(r.d2))}
+     ${dim('d4','M'+(small?'169 281':big?'166 279':'166 287')+'L121 313H22',75,307,'d₄ = '+fmt(r.d4))}
+     <text class="caption" text-anchor="middle" x="194" y="350">Кольцо в свободном состоянии</text></svg>`;
+     const groove=`<svg role="img" aria-label="Канавка на валу" viewBox="0 0 388 365">
+     <defs><linearGradient id="shaft" x2="0" y2="1"><stop stop-color="#87999f"/><stop offset=".08" stop-color="#d5dfe2"/><stop offset=".24" stop-color="#fbfdfd"/><stop offset=".46" stop-color="#bdcbd0"/><stop offset=".74" stop-color="#84979e"/><stop offset=".89" stop-color="#647b82"/><stop offset="1" stop-color="#c1ccce"/></linearGradient>
+     <linearGradient id="slot" x2="0" y2="1"><stop stop-color="#125844"/><stop offset=".22" stop-color="#9ad7b8"/><stop offset=".75" stop-color="#147655"/><stop offset="1" stop-color="#0b4536"/></linearGradient></defs>
+     <g stroke="#354d50" stroke-width="1.7" fill="url(#shaft)">
+     <path d="M82 75H208V277H82Q72 227 82 176T82 75Z"/><path d="M208 89H251V263H208Z" fill="url(#slot)"/><path d="M251 75H308V277H251Z"/></g>
+     <path class="axis" d="M50 176H339"/>
+     ${dim('d','M75 75H34M75 277H34'+vertical(41,75,277),30,176,'d = '+r.d,-90)}
+     ${dim('d1','M257 89H353M257 263H353'+vertical(346,89,263),366,176,'d₁ = '+fmt(r.d1),-90)}
+     ${dim('m','M208 71V26M251 71V26'+horizontal(208,251,36)+'M208 36H93',143,28,'m = '+fmt(r.m)+' H13')}
+     ${dim('h','M251 282V318M308 282V318'+horizontal(251,308,308)+'M251 308H133',184,301,'h ≥ '+fmt(r.h))}
+     <text class="caption" text-anchor="middle" x="194" y="350">Канавка на валу</text></svg>`;
+     $('draw').innerHTML=ring+groove;
+    }
+    function table(r){
+     for(let id of ['ring','groove'])$(id).setAttribute('aria-pressed',String(tab===id));
+     let groove=[
+     ['d','d','Диаметр вала',r.d],
+     ['d1','d₁','Диаметр канавки',fmt(r.d1)+' <small>0 / −'+fmt(r.tol,2)+'</small>'],
+     ['m','m','Ширина канавки',fmt(r.m)+' H13'],
+     ['h','h','До торца вала','≥ '+fmt(r.h)],
+     ['depth','t','Глубина по радиусу',fmt((r.d-r.d1)/2)],
+     ['s','s','Толщина кольца',fmt(r.s)]],
+     ring=[['d2','d₂','Внутренний диаметр',fmt(r.d2)+'<small>+'+fmt(r.plus,2)+' / −'+fmt(r.minus,2)+'</small>'],
+     ['d3','d₃','Наружный диаметр','≈ '+fmt(r.d3)],
+     ['d4','d₄',r.d<=9?'Размер выемки':'Диаметр отверстий',fmt(r.d4)],
+     ['s','s','Толщина',fmt(r.s)],
+     ['b','b','Ширина сечения','≈ '+fmt(r.b)],
+     ['a','a','Ширина ушка',r.a?'≤ '+fmt(r.a):'—'],
+     ['l','l','Зазор между концами',r.l?'≈ '+fmt(r.l):'—'],
+     ['r2','r₂','Наружный радиус',r.r2?'≤ '+fmt(r.r2):'—'],
+     ['r1','r₁','Радиус перехода',r.r1?'≈ '+fmt(r.r1):'—'],
+     ['D','D','Габарит при разведении','≥ '+fmt(r.D)],
+     ['e','e','Эксцентриситет, справ. ',fmt(r.e)]];
+     $('dims').innerHTML=(tab==='ring'?ring:groove).map(([k,s,t,v])=>`<tr data-key="${k}"><td>${s}</td><td>${t}</td><td>${v}</td></tr>`).join('');
+     $('info').innerHTML=tab==='groove'?`<strong>Пределы d₁</strong>　${fmt(r.d1-r.tol,2)}…${fmt(r.d1,2)} мм<br>Глубина t = (d − d₁) / 2 рассчитана по номиналам. Для односторонней нагрузки см. вариант с m₁ ≥ m и углом 60° на с. 2.`:
+     `<strong>Пределы d₂</strong>　${fmt(r.d2-r.minus,2)}…${fmt(r.d2+r.plus,2)} мм<br>${r.d<=9?'Для d ≤ 9 мм предусмотрены выемки. Размер 2d₄ = '+fmt(r.d4*2)+' мм.':r.d>=170?'Для d ≥ 170 мм размер l₂ ≈ 0,7(b − 2e).':'Для d от 10 до 165 мм есть два варианта ушек. Во втором l₁ ≈ 0,5a.'} См. чертёж на с. 2. Прочерк означает, что размер не задан. При изготовлении допускается корректировать d₃, b, l и r₁.`;
+    }
+    for(const id of ['ring','groove'])$(id).onclick=()=>{tab=id;table(current)};
+    for(const id of ['dims','draw']){
+     $(id).onpointerover=e=>{let k=e.target.closest('[data-key]')?.dataset.key;root.querySelectorAll('[data-key]').forEach(x=>x.classList.toggle('hot',x.dataset.key===k))};
+     $(id).onpointerleave=()=>root.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot'));
+    }
+    function choose(d){$('diam').value=d;refresh()}
+    function refresh(){
+     let s=$('diam').value.trim().replace(',','.'),d=/^\d+(?:\.\d+)?$/.test(s)?Number(s):NaN;
+     current=rows.find(x=>x.d===d);
+     let lower=rows.filter(x=>x.d<d).pop(),upper=rows.find(x=>x.d>d);
+     $('prev').disabled=!lower;$('next').disabled=!upper;
+     $('prev').onclick=()=>choose(lower.d);$('next').onclick=()=>choose(upper.d);
+     $('empty').hidden=!!current;$('board').hidden=!current;$('copy').disabled=!current;
+     $('diam').setAttribute('aria-invalid',String(!current));
+     if(!current){
+      $('name').textContent='—';
+      $('empty').innerHTML=`<h2>${!s||isNaN(d)?'Введите диаметр вала в миллиметрах':'Такого диаметра в таблице нет'}</h2><p>${!lower&&!upper?'Выберите табличный размер от 4 до 200 мм.':'Для сравнения можно открыть соседние типоразмеры. Автоматической замены нет.'}</p>`;
+      for(let n of [lower,upper].filter(Boolean)){let b=document.createElement('button');b.textContent='⌀ '+n.d+' мм';b.onclick=()=>choose(n.d);$('empty').append(b)}
+      return;
+     }
+     $('name').textContent='Кольцо '+($('steel').selectedIndex?'В'+d+'.60С2А.Кд6.хр':'А'+d)+' ГОСТ 13942-86';
+     $('verify').querySelector('span').textContent='Сверить строку · с. '+current.page;
+     $('weight').textContent='≈ '+fmt(current.mass,3)+' г';
+     $('force').textContent=fmt(current.load,current.load<10?2:current.load>=100?0:1)+' кН';
+     draw(current);table(current);
+    }
+    $('diam').oninput=refresh;$('diam').onfocus=e=>e.target.select();$('steel').onchange=refresh;
+    $('diam').onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();$(e.key==='ArrowUp'?'next':'prev').click()}};
+    $('copy').onclick=async()=>{
+     if(!current)return;
+     try{await navigator.clipboard.writeText($('name').textContent);message('Обозначение скопировано')}
+     catch{let s=window.getSelection(),r=document.createRange();r.selectNodeContents($('name'));s.removeAllRanges();s.addRange(r);message(document.execCommand('copy')?'Обозначение скопировано':'Нажмите Ctrl+C для копирования')}
+    };
+    const columns=['d','d1','tol','m','h','s','d2','plus','minus','d3','d4','b','a','l','r2','r1','D','e','load','mass','page'];
+    $('columns').innerHTML=['d','d₁','Откл. d₁','m H13','h ≥','s','d₂','+ d₂','− d₂','d₃ ≈','d₄','b ≈','a ≤','l ≈','r₂ ≤','r₁ ≈','D ≥','e','кН*','г/шт. ≈','Стр.'].map(t=>'<th>'+t+'</th>').join('');
+    function catalog(){
+     let q=$('filter').value.trim(),found=rows.filter(x=>String(x.d).startsWith(q));
+     $('list').innerHTML=found.map(r=>`<tr class="${current===r?'active':''}" data-d="${r.d}">${columns.map(k=>'<td>'+(k==='d'?'<button>⌀ '+r.d+'</button>':k==='page'?r.page:(k==='tol'||k==='minus'?'−':k==='plus'?'+':'')+fmt(r[k],k==='mass'?3:1))+'</td>').join('')}</tr>`).join('')||'<tr><td colspan="21">Совпадений нет</td></tr>';
+    }
+    $('all').onclick=()=>{$('filter').value='';catalog();$('catalog').showModal();$('catalog').querySelector('.scroll').scrollLeft=0;$('list').querySelector('.active')?.scrollIntoView({block:'center'})};
+    $('filter').oninput=catalog;
+    $('list').onclick=e=>{let tr=e.target.closest('[data-d]');if(tr){choose(tr.dataset.d);$('catalog').close()}};
+    root.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+    const bounds={
+     3:[319,370,407,445,483,521,558,616,652,690,729,767,804,840,878,915,953,990,1027],
+     4:[368,406,443,481,518,555,593,630,668,705,742,779,816,854,891,929,966,1004,1041],
+     5:[375,414,451,489,526,564,601,639,677,714,752,789,827,864,902,939,977,1015],
+     6:[381,422,459,496,534,571,609,647,684,722,759,797,834,871,908,946,983,1020,1057],
+     7:[373,413,451,488,525,562,600,637,675,712,749]};
+    let zoom=1;
+    function scale(z){
+     zoom=Math.min(5,Math.max(1,z));let landscape=$('pages').value>=2&&$('pages').value<=7;
+     $('canvas').style.width=(landscape?100:Math.min(100,65000/$('scan').querySelector('.scroll').clientWidth))*zoom+'%';
+     $('zoomin').disabled=zoom>=5;$('zoomout').disabled=zoom<=1;
+     if(!$('mark').hidden)$('mark').scrollIntoView({block:'center',inline:'nearest'});
+    }
+    function scan(p){
+     if(!$('scan').open)$('scan').showModal();
+     $('pages').value=p;
+     let marked=current?.page===p;
+     $('scanTitle').textContent=marked?'Строка для вала ⌀ '+current.d+' мм':['','Область применения','Чертёж и варианты исполнения','Размеры','Размеры','Размеры','Размеры','Размеры и примечания','Примеры обозначений','Теоретическая масса','Информационные данные'][p];
+     $('mark').hidden=!marked;
+     if(marked){
+      let a=bounds[p],i=current.index;
+      Object.assign($('mark').style,{left:'6.7%',width:'87.2%',top:a[i]/1116*100+'%',height:(a[i+1]-a[i])/1116*100+'%'});
+     }
+     let sc=$('scan').querySelector('.scroll');sc.scrollTop=0;sc.scrollLeft=0;
+     $('printed').onload=()=>{$('canvas').hidden=false;scale(1);if(!marked)sc.scrollTop=0};
+     $('canvas').hidden=true;
+     $('scanError').hidden=true;
+     $('printed').onerror=()=>{ $('scanError').hidden=false; };
+     $('printed').src='./Файлы/ГОСТы/13942-86/p-'+String(p).padStart(2,'0')+'.png';
+    }
+    for(let i=1;i<=10;i++)$('pages').add(new Option('Страница '+i,i));
+    $('pages').onchange=e=>scan(Number(e.target.value));
+    $('zoomin').onclick=()=>scale(zoom*1.5);$('zoomout').onclick=()=>scale(zoom/1.5);
+    $('verify').onclick=()=>scan(current.page);
+    root.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>scan(Number(b.dataset.page)));
+    refresh();
+  }
+
   function calculators() {
     const calc=operations[calcIndex], menu=node("nav",undefined,"chapters");
     operations.forEach((c,i)=>menu.append(button(c.name,()=>go("calc",i),i===calcIndex)));
@@ -1496,12 +1831,15 @@ function startGuide() {
       data.macros.forEach((m,i)=>add(m.name,"Макросы",[m.usage,m.description,m.versions],()=>{
         go("macros");el("macro-"+i).scrollIntoView({block:"center"});
       }));
+      add("Наружные стопорные кольца · ГОСТ 13942-86","Подбор комплектующих",
+        ["Инструменты","пружинные упорные плоские наружные эксцентрические","стопорное кольцо","диаметр вала штока","канавка канавки","13942–86 13942‑86 13942—86"],()=>go("components"));
       operations.forEach((op,i)=>add(op.name,"Расчёты",op.fields.map(f=>f[0]),()=>go("calc",i)));
       if(!matches.childElementCount)matches.append(node("p","Совпадений нет"));
     }
     input.oninput=search;
     input.onfocus=search;
     document.addEventListener("keydown",event=>{
+      if(event.target===el("components") && (event.composedPath()[0].matches("input,select") || el("components").shadowRoot.querySelector("dialog[open]")))return;
       if(event.key==="Escape"){clearSearch();menu(false);}
       if(event.key==="/" && !event.target.matches("input,textarea,select") && !document.querySelector("dialog[open]")){
         event.preventDefault();input.focus();
