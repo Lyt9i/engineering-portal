@@ -5,20 +5,27 @@
 <style>:root{color-scheme:light;--ink:#16233e;--blue:#294fc2;--line:#cdd5e2;--paper:#f6f8fb;--muted:#4f6077}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Inter","Segoe UI",Arial,sans-serif}button,input,select{font:inherit}button,a,input,select,summary{touch-action:manipulation}a{color:inherit}button,summary{cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ea9b2e;outline-offset:3px}
 .wrap{width:min(1220px,92vw);margin:auto}header{border-bottom:1px solid var(--line);background:white}.mast{min-height:66px;display:flex;align-items:center;justify-content:space-between}.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font-size:18px;font-weight:700}.mark{display:grid;place-items:center;background:var(--blue);color:white;width:32px;height:32px;border-radius:7px;font:24px/1 monospace}.mastnote,small,.lead{color:var(--muted)}
-.hero{display:grid;grid-template-columns:.95fr 1.1fr;gap:5%;padding:48px 0;align-items:center}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(47px,5.3vw,78px);line-height:.98;letter-spacing:-.065em;font-weight:740}.intro p{margin:23px 0;max-width:485px;color:var(--muted);font-size:18px}.primary{display:inline-block;text-decoration:none;color:white;background:var(--blue);font-weight:600;padding:11px 20px;border-radius:6px}.primary:hover{background:#193dab}
-figure{border:1px solid #c7d3eb;background-color:#eaf0ff;background-image:linear-gradient(#c7d5f266 1px,transparent 1px),linear-gradient(90deg,#c7d5f266 1px,transparent 1px);background-size:21px 21px;border-radius:12px;overflow:hidden}canvas{display:block;width:100%;height:auto}figcaption{display:flex;gap:13px;align-items:center;background:#e1eafb;border-top:1px solid #bacbe9;padding:10px 18px;color:#233f71;font-size:14px}figcaption strong,code,.bigcode,.tag,dd{font-family:"IBM Plex Mono",Consolas,monospace}figcaption strong{font-size:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:36px 0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,4.6vw,64px);line-height:1.05;letter-spacing:-.055em;font-weight:740}
+.intro p{margin-top:14px;max-width:720px;color:var(--muted);font-size:18px}
+.hero .primary{flex-shrink:0}
+.topic-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#topic-editor .topic-heading h3{margin:0}
+#topic-editor .topic-heading button{border-color:#e4b7b7;color:#a02727}
+#topic-editor .topic-heading button:hover{border-color:#a02727;background:#fff2f2}
+.primary{display:inline-block;text-decoration:none;color:white;background:var(--blue);font-weight:600;padding:11px 20px;border-radius:6px}.primary:hover{background:#193dab}
+code,.bigcode,.tag,dd{font-family:"IBM Plex Mono",Consolas,monospace}
 .tabs{display:flex;border-bottom:1px solid #b6c3d6;gap:28px;margin-bottom:30px}.tabs button{background:none;color:var(--muted);border:none;border-bottom:3px solid transparent;padding:12px 0;font-weight:600}.tabs button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}.tabs button:hover{color:var(--blue)}#practice{scroll-margin:16px}h2{font-size:clamp(29px,3.2vw,45px);letter-spacing:-.045em;line-height:1.12}.lead{margin:10px 0 22px;font-size:17px}.split,.treegrid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:25px}.controls,.panel,.outline{border:1px solid var(--line);border-radius:10px;padding:24px;background:white;min-width:0}.controls>label,legend{font-weight:650}.controls>label{display:block;margin-bottom:6px}small{font-weight:400;margin-left:5px}input:not([type=checkbox]),select{border:1px solid #abb8ca;border-radius:5px;padding:8px 10px;background:white;color:var(--ink);max-width:100%}#force{width:110px}#client,select{width:100%}fieldset{border:0;margin:16px 0;padding:0}legend{margin-bottom:5px}fieldset label{display:inline-flex;align-items:center;gap:5px;margin:0 9px 4px 0}fieldset b{font-size:13px;color:var(--blue)}input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue)}.panel{background:#172e58;color:white;border-color:#172e58;padding:26px 30px}.panelTitle{color:#c3d5f3;font-size:15px}.bigcode{display:block;font-size:clamp(30px,3.8vw,57px);letter-spacing:-.06em;line-height:1.2;margin:12px 0}.bigcode,.panel code,dd{overflow-wrap:anywhere}.rule{height:1px;background:#476087;margin:20px 0 12px}.panel code{display:block;color:#fff;font-size:17px;margin:9px 0}.panel p{color:#e1eaff}.controls p{margin-top:16px}details{border-top:1px solid var(--line);padding:15px 2px}summary{font-weight:650}details p{max-width:82ch;margin:10px 0;color:#34465f}code{overflow-wrap:anywhere}footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:14px;margin-top:40px!important}
 .treegrid{grid-template-columns:1.25fr .85fr;align-items:start}.outline{padding:12px}.outline ul{padding:0 0 0 13px;margin:0 0 0 7px;border-left:1px solid #b4c3db;list-style:none}.outline>ul{padding:0;margin:0;border:0}.node{display:flex;align-items:center;gap:8px;border:0;border-radius:4px;text-align:left;width:100%;background:white;color:var(--ink);padding:6px;font-size:15px}.node:hover{background:#f1f4ff}.node[aria-pressed=true]{background:#dfe9ff;color:#143fa3}.tag{font-size:13px;font-weight:bold;color:var(--blue);background:#edf2ff;padding:1px 4px}.node code{color:var(--muted);font-size:13px}.stamp{position:sticky;top:16px}.stamp h3{font-size:27px;margin:9px 0}dl{margin:18px 0}dt{font-size:14px;color:#bbd0f1}dd{margin:0 0 10px}.stamp p{font-size:15px}
-@media(max-width:760px){.hero{grid-template-columns:1fr;gap:23px;padding:30px 0}.intro p{margin:14px 0}.hero figure{max-width:620px}.tabs{gap:8px;justify-content:space-between}.tabs button{font-size:14px;line-height:1.25}.split,.treegrid{grid-template-columns:1fr;gap:12px}.treegrid .stamp{position:static}.outline{padding:7px}.outline ul{padding-left:6px;margin-left:3px}.node{flex-wrap:wrap;gap:5px}.mastnote{display:none}.controls,.panel{padding:18px}.intro h1 br{display:none}.intro h1 br:after{content:' '}.wrap{width:92%}h1{font-size:48px}.lead{font-size:16px}.treegrid{display:flex;flex-direction:column}.treegrid>*{width:100%}figcaption{padding:8px 11px}.tabs{margin-bottom:24px}}
+@media(max-width:760px){.hero{align-items:flex-start;flex-direction:column;gap:16px;padding:24px 0}.intro p{font-size:16px}.tabs{gap:8px;justify-content:space-between}.tabs button{font-size:14px;line-height:1.25}.split,.treegrid{grid-template-columns:1fr;gap:12px}.treegrid .stamp{position:static}.outline{padding:7px}.outline ul{padding-left:6px;margin-left:3px}.node{flex-wrap:wrap;gap:5px}.mastnote{display:none}.controls,.panel{padding:18px}.wrap{width:92%}.lead{font-size:16px}.treegrid{display:flex;flex-direction:column}.treegrid>*{width:100%}.tabs{margin-bottom:24px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media(max-width:760px){.intro h1 br{display:block}.intro{min-width:0}}
 
 
 [hidden]{display:none!important}.actions,.sectionbar,.chips,.tools,.editline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .actions button,.sectionbar button,.chips button,.editor button,.chapters button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:6px;padding:7px 13px;font-weight:600}
 .actions button[aria-pressed=true],.actions #export,.chips [aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
 .sectionbar{padding-top:19px}.sectionbar button{border:0;background:transparent}.sectionbar [aria-pressed=true],.chapters [aria-pressed=true]{background:#e1eaff;color:#173e99}
-#save-state{color:#37567a;font-size:14px;margin:10px 0}#save-state:empty{display:none}.hero{padding-top:30px}.chips{margin:18px 0}.chips button{border-radius:20px}.chips button:hover,.editor button:hover{border-color:var(--blue)}
+#save-state{color:#37567a;font-size:14px;margin:10px 0}#save-state:empty{display:none}.chips{margin:18px 0}.chips button{border-radius:20px}.chips button:hover,.editor button:hover{border-color:var(--blue)}
 #model-form{display:grid;gap:14px;align-content:start}.field{display:grid;gap:5px}.field input,.field select{width:100%}.flag{display:flex;align-items:center;gap:8px}.flag b{color:var(--blue)}.field span,.editor label>span{font-weight:600;font-size:14px}.editor{padding:20px;border:1px solid #bdcce7;background:#eef3fc;border-radius:9px;margin:14px 0}.editor h3,#topic-reader h2{margin:0 0 12px}.editor label{display:grid;gap:4px;min-width:0;flex:1 1 145px}.editor input,.editor textarea,.editor select{width:100%;font:inherit}.editor textarea{padding:8px;border:1px solid #abb8ca;border-radius:5px;resize:vertical;min-height:64px}.editor input[type=checkbox]{width:auto;justify-self:start}.editor input[type=file]{font-size:14px}.editline{align-items:start;margin:10px 0}.blockedit{background:white;border:1px solid var(--line);padding:14px;margin-top:12px;border-radius:7px}.tools{margin:8px 0}.tools button{font-size:14px}.editor button:disabled{opacity:.4}.editor .order{margin-right:auto;font-weight:650}.blockedit img,.step img{max-width:100%;max-height:520px;object-fit:contain;border:1px solid var(--line);border-radius:6px;margin-top:10px}.dictionary{border-collapse:collapse;width:100%;max-width:850px;margin:12px 0}.dictionary th,.dictionary td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:8px;overflow-wrap:anywhere}.dictionary th{font-size:14px;color:var(--muted)}.dictionary td:first-child{font-family:Consolas,monospace;font-weight:700;color:var(--blue)}
 .pdmhead{padding:44px 0 12px}.pdmhead h1{font-size:clamp(38px,5vw,68px)}.pdmgrid{display:grid;grid-template-columns:minmax(160px,240px) minmax(0,1fr);gap:30px;align-items:start}.chapters{display:grid;gap:6px}.chapters button{text-align:left}.steps{padding:0;list-style:none;counter-reset:steps}.step{counter-increment:steps;position:relative;background:white;border:1px solid var(--line);border-radius:9px;margin:12px 0;padding:18px 18px 18px 58px}.step:before{content:counter(steps);position:absolute;top:18px;left:16px;background:#e8efff;color:#294fc2;font-weight:700;border-radius:50%;width:28px;height:28px;text-align:center}.step p,#model-note{white-space:pre-line}.step h3,.step p,.chapters button,.chips button,.order{overflow-wrap:anywhere}.step p{margin:6px 0 0}.empty{color:var(--muted)}
 @media(max-width:720px){.mast{align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0}.brand{font-size:16px}.actions{gap:4px}.actions button{padding:5px 8px;font-size:14px}.pdmgrid{grid-template-columns:minmax(0,1fr);gap:18px}.chapters{display:flex;flex-wrap:wrap}.editor{padding:11px}.editor label{flex-basis:100%}.sectionbar{padding-top:12px}.tabs{flex-wrap:wrap}.tabs button{flex:1}.step{padding-left:52px}.dictionary th,.dictionary td{padding:5px;font-size:14px}.tools{gap:4px}}
@@ -50,8 +57,7 @@ figure{border:1px solid #c7d3eb;background-color:#eaf0ff;background-image:linear
   <p id="login-error" role="status"></p>
   <div class="actions"><button id="cancel-login">Отмена</button><button id="confirm-login">Войти</button></div>
 </dialog>
-<main id="top" class="wrap"><nav id="sections" class="sectionbar" aria-label="Разделы сайта"><button data-section="naming" aria-pressed="true">Обозначения</button><button data-section="pdm" aria-pressed="false">EasyPDM</button></nav><p id="save-state" role="status"></p><div id="naming"><section class="hero"><div class="intro"><h1>Как читать<br>обозначение</h1><p>Разберите имя чертежа по частям. Начните с модели пресса, проследите путь до детали и посмотрите, как обозначают общие узлы.</p><a class="primary" href="#practice">Разобрать пример</a></div>
-<figure><canvas id="press" width="1000" height="510" role="img" aria-label="Условная аксонометрическая схема горизонтального пресса с корпусом, штоком и гидроцилиндром"></canvas><figcaption><strong>К40ГП</strong><span>Горизонтальный пресс полного хода</span></figcaption></figure></section>
+<main id="top" class="wrap"><nav id="sections" class="sectionbar" aria-label="Разделы сайта"><button data-section="naming" aria-pressed="true">Обозначения</button><button data-section="pdm" aria-pressed="false">EasyPDM</button></nav><p id="save-state" role="status"></p><div id="naming"><section class="hero"><div class="intro"><h1>Как читать обозначение</h1><p>Разберите имя чертежа по частям. Начните с модели пресса, проследите путь до детали и посмотрите, как обозначают общие узлы.</p></div><a class="primary" href="#practice">Разобрать пример</a></section>
 <section id="practice"><nav class="tabs" aria-label="Разделы памятки"><button type="button" data-tab="model" aria-pressed="true">Код модели</button><button type="button" data-tab="tree" aria-pressed="false">Дерево сборок</button><button type="button" data-tab="items" aria-pressed="false">Самостоятельные позиции</button></nav>
 <section id="model"><h2>Обозначения оборудования</h2><nav id="equipment-tabs" class="chips" aria-label="Виды оборудования"></nav><div class="editor" id="equipment-editor" hidden=""></div>
 <p id="model-note" class="lead"></p><div class="split"><form id="model-form" class="controls" onsubmit="return false"></form><div class="panel" aria-live="polite"><span class="panelTitle">Код модели</span><strong id="result" class="bigcode"></strong><p id="explain"></p><div class="rule"></div><span class="panelTitle">Полное имя главной сборки</span><code id="full"></code></div></div>
@@ -80,7 +86,7 @@ function startGuide() {
       const draft = localStorage.getItem(storageKey);
       if (!draft) return false;
       const parsed = JSON.parse(draft);
-      if (parsed.edition!==data.edition || !parsed.equipment?.length || !parsed.topics?.length) throw Error();
+      if (parsed.edition!==data.edition || !parsed.equipment?.length || !Array.isArray(parsed.topics)) throw Error();
       data = parsed;
       el("save-state").textContent = "Открыт ваш локальный черновик.";
       return true;
@@ -253,10 +259,13 @@ function startGuide() {
     el("dictionary").replaceChildren(table);
   }
   function removeSection(parent, list, index, caption, select) {
-    if (list.length < 2) return;
     parent.append(button(caption, () => {
-      if (!confirm("Удалить раздел «"+list[index].name+"» со всем его содержимым?")) return;
-      list.splice(index,1);select(Math.min(index,list.length-1));save();render();
+      const name = list[index].name || "Без названия";
+      if (!confirm(caption + " «" + name + "» со всем содержимым?")) return;
+      list.splice(index,1);
+      select(Math.max(0,Math.min(index,list.length-1)));
+      save();
+      render();
     }));
   }
   function editEquipment() {
@@ -303,7 +312,9 @@ function startGuide() {
     });
     const add=row(area);
     for (const [type,title] of [["number","Число"],["choice","Выбор из списка"],["flag","Опция"],["separator","Обязательный знак"]]) add.append(button("+ "+title,()=>{e.fields.push(blankField(type));save();render();}));
-    removeSection(area,data.equipment,group,"Удалить вид оборудования",i=>{group=i;});
+    if (data.equipment.length > 1) {
+      removeSection(area,data.equipment,group,"Удалить вид оборудования",i=>{group=i;});
+    }
   }
 
 
@@ -316,6 +327,11 @@ function startGuide() {
   const loadingSteps = new Set();
   function readTopic() {
     const t=data.topics[topic], article=el("topic-reader");
+    if (!t) {
+      const message = editing ? "Нажмите «+ Инструкция», чтобы добавить первую инструкцию." : "Инструкций пока нет.";
+      article.replaceChildren(node("p",message,"empty"));
+      return;
+    }
     const list=node("ol",undefined,"steps");
     article.replaceChildren(node("h2",t.name),list);
     if (!t.steps.length) article.append(node("p","Добавьте первый шаг в редакторе.","empty"));
@@ -354,8 +370,13 @@ function startGuide() {
   }
   function editTopic() {
     const t=data.topics[topic],area=el("topic-editor");
-    area.replaceChildren(node("h3","Редактор инструкции"));area.hidden=!editing;
-    if (!editing) return;
+    area.replaceChildren();
+    area.hidden = !editing || !t;
+    if (area.hidden) return;
+    const heading = node("div",undefined,"topic-heading");
+    heading.append(node("h3","Редактор инструкции"));
+    removeSection(heading,data.topics,topic,"Удалить инструкцию",i=>{topic=i;});
+    area.append(heading);
     entry(row(area),"Название инструкции",t,"name");
     t.steps.forEach((s,i)=>{
       const box=node("div",undefined,"blockedit");area.append(box);
@@ -399,7 +420,6 @@ function startGuide() {
       });
     });
     area.append(button("+ Шаг",()=>{t.steps.push({title:"Новый шаг",body:"",images:[]});save();render();}));
-    removeSection(area,data.topics,topic,"Удалить инструкцию",i=>{topic=i;});
   }
   function render() {tabBars();renderModel();editEquipment();readTopic();editTopic();}
   const hosted = location.protocol !== "file:";
@@ -456,7 +476,7 @@ function startGuide() {
     const end = html.indexOf("<"+"/script>",start);
     if (start<marker.length || end<start) throw new Error("В index.html не найдены данные памятки.");
     const guide = JSON.parse(html.slice(start,end));
-    if (!guide.edition || !guide.equipment?.length || !guide.topics?.length) throw new Error("Проверьте формат памятки на GitHub.");
+    if (!guide.edition || !guide.equipment?.length || !Array.isArray(guide.topics)) throw new Error("Проверьте формат памятки на GitHub.");
     return {sha,guide,head:html.slice(0,start),tail:html.slice(end)};
   }
 
@@ -703,46 +723,5 @@ function updateItem() {
 byId("item").addEventListener("change",updateItem);
 byId("variant").addEventListener("change",updateItem);
 updateItem();
-
-// Axonometric schematic. All dimensions are illustrative.
-const ctx = byId("press").getContext("2d");
-function project(x,y,z) {return [184+x*1.11-y*.66,243+x*.24+y*.39-z*1.06];}
-function face(points,fill) {
-  ctx.beginPath();
-  points.map(p=>project(...p)).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-  ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle="#264e95";ctx.lineWidth=1.6;ctx.stroke();
-}
-function block(x,y,z,l,w,h,colors=["#c5d7f8","#8babe4","#e0ebff"]) {
-  face([[x,y+w,z],[x+l,y+w,z],[x+l,y+w,z+h],[x,y+w,z+h]],colors[0]);
-  face([[x+l,y,z],[x+l,y+w,z],[x+l,y+w,z+h],[x+l,y,z+h]],colors[1]);
-  face([[x,y,z+h],[x+l,y,z+h],[x+l,y+w,z+h],[x,y+w,z+h]],colors[2]);
-}
-function cylinder(x,y,z,length,r,colors) {
-  const ring=(along,i)=>{const a=2*Math.PI*i/24;return [along,y+r*Math.cos(a),z+r*Math.sin(a)];};
-  for(let i=-5;i<12;i++)face([ring(x,i),ring(x+length,i),ring(x+length,i+1),ring(x,i+1)],colors[i<2?0:1]);
-  face(Array.from({length:24},(_,i)=>ring(x+length,i)),colors[2]);
-}
-const dark=["#6d93d4","#527bc2","#adc7f0"];
-for(const x of [24,535]) for(const y of [5,106]) block(x,y,0,60,42,40,dark);
-block(0,0,38,610,148,23);
-block(0,0,61,610,15,22,dark);
-block(10,4,62,27,140,103);
-cylinder(37,75,118,221,40,["#7197d5","#a9c7f1","#668cc8"]);
-for(const x of [50,242])cylinder(x,75,118,12,44,["#a5c0ed","#dae7fc","#94b4e3"]);
-cylinder(258,75,118,110,18,["#a2b8d8","#e6efff","#b7cce8"]);
-block(368,8,62,20,131,105);
-block(567,0,61,35,148,112);
-block(0,133,61,605,15,22,dark);
-for(const x of [30,118,206,294,382,470,558]){
- const [sx,sy]=project(x,148,72);ctx.beginPath();ctx.arc(sx,sy,2.5,0,2*Math.PI);ctx.fillStyle="#294f90";ctx.fill();
-}
-function callout(point,bend,end,text) {
- const [x,y]=project(...point);
- ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...bend);ctx.lineTo(...end);ctx.strokeStyle="#3f5b91";ctx.lineWidth=1.4;ctx.stroke();
- ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle="#294f90";ctx.fill();
- ctx.font="21px Segoe UI, sans-serif";ctx.fillText(text,Math.min(bend[0],end[0]),end[1]-8);
-}
-callout([85,75,157],[317,65],[485,65],"Гидроцилиндр");
-callout([470,148,62],[703,395],[815,395],"Корпус");
 
 startGuide();</script></body></html>
