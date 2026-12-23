@@ -33,13 +33,17 @@ const GuideStore = (() => {
     const text=JSON.stringify(JSON.stringify(obj)).replaceAll("<","\\u003c");
     return "// Создано автоматически. См. tools/sync-local.mjs\nwindow."+name+"=JSON.parse("+text+");\n";
   }
+  function componentPaths(tool) {
+    const dir=tool.module.slice(0,tool.module.lastIndexOf("/")+1);
+    const view=tool.viewDir || dir;
+    return [dir+"data.json",view+"style.css",view+"view.html"];
+  }
   function extraPaths(catalog) {
     const names=["data/catalog.json","CHANGELOG.md"];
     for(const t of catalog.filter(t=>t.enabled && t.kind==="component")){
-      const dir=t.module.slice(0,t.module.lastIndexOf("/")+1);
-      names.push(dir+"data.json",dir+"style.css",dir+"view.html");
+      names.push(...componentPaths(t));
     }
-    return names;
+    return [...new Set(names)];
   }
   function binaryPaths(catalog) {
     const paths=["assets/logo/cuberpress.jpg"];
@@ -60,6 +64,6 @@ const GuideStore = (() => {
     }
     return [...files];
   }
-  return {mirrorSource,scripts,paths,read,split,photos,safePhoto,source,mirror,extraPaths,binaryPaths,scanPath};
+  return {mirrorSource,scripts,paths,read,split,photos,safePhoto,source,mirror,componentPaths,extraPaths,binaryPaths,scanPath};
 })();
 if(typeof module!=="undefined") module.exports=GuideStore;

@@ -12,16 +12,23 @@ async function showComponents(){
   if(!active){ target.textContent="В каталоге пока нет комплектующих.";return; }
   componentId=active.id;
   const menu=node("nav",undefined,"chips");
+  menu.setAttribute("aria-label","Выбор комплектующих");
   if(tools.length>1){
-    for(const tool of tools) menu.append(button(tool.name,()=>go("components",tool.id),tool===active));
+    for(const tool of tools){
+      const choice=button(tool.name,()=>{
+        go("components",tool.id);
+        target.querySelector(".chips [aria-pressed=true]")?.focus({preventScroll:true});
+      },tool===active);
+      if(tool.standard)choice.append(node("span",tool.standard));
+      menu.append(choice);
+    }
   }
   const host=componentViews.get(active.id)||node("div");
   target.replaceChildren(...(tools.length>1?[menu,host]:[host]));
   if(componentViews.has(active.id))return;
   host.textContent="Загружаем размеры…";
   try{
-    const dir=active.module.slice(0,active.module.lastIndexOf("/")+1);
-    const [json,css,template]=await Promise.all(["data.json","style.css","view.html"].map(name=>resourceText(dir+name)));
+    const [json,css,template]=await Promise.all(GuideStore.componentPaths(active).map(resourceText));
     if(!host.isConnected)return;
     host.replaceChildren();
     componentTypes.get(active.id)(host,active,{rows:JSON.parse(json),css,template});

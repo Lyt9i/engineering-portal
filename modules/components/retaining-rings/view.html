@@ -1,0 +1,30 @@
+<div class="spread title"><div><div class="kicker"><b data-standard></b> <span id="purpose"></span></div><h1></h1></div>
+<div class="row"><button id="all" data-icon="table">Все типоразмеры <span id="count"></span></button><a class="download" download data-icon="download">Скачать ГОСТ</a></div></div>
+<section class="controls">
+<div><label for="diam"><span id="diamLabel"></span></label><div class="step"><button id="prev" aria-label="Предыдущий диаметр">−</button><span>⌀</span><input id="diam" value="50" inputmode="decimal" maxlength="12" autocomplete="off"><span>мм</span><button id="next" aria-label="Следующий диаметр">+</button></div></div>
+<div><label for="steel">Исполнение по примеру на с. <span id="examples"></span></label><select id="steel"><option>А · 65Г без покрытия</option><option>В · 60С2А, Кд6.хр</option></select></div>
+<div><div class="label">Обозначение для спецификации</div><div class="spec"><strong id="name" aria-live="polite"></strong><button id="copy" aria-label="Копировать обозначение" data-icon="copy"><span>Копировать</span></button></div></div>
+</section>
+<section class="panel" id="empty" hidden role="status"></section>
+<div class="board" id="board">
+<div>
+<section class="panel"><div class="spread bar"><h2>Кольцо и канавка</h2><button class="flat" data-page="2" data-icon="expand">Чертёж ГОСТа</button></div>
+<div id="draw"></div>
+<div class="foot spread"><span>Размеры в мм · Схема без масштаба</span><button id="verify" class="flat" data-icon="book"><span></span></button></div>
+</section>
+<section class="stats panel"><div><strong id="weight"></strong><span>Теоретическая масса кольца</span></div><div><strong id="force"></strong><span>Допускаемая осевая нагрузка*</span></div>
+<details><summary>* Условия для табличной нагрузки</summary>
+<p>Рабочие кромки кольца острые. Углы у основания и наружная кромка канавки, а также прилегающая к кольцу поверхность детали выполнены без скруглений и фасок. Деталь установлена <span id="mount"></span> без зазора. Предел прочности материала <span data-part></span> не менее 300 Н/мм².</p><p>Проверьте эти условия для своего узла. Подбор по диаметру не проверяет прочность конструкции.</p><button class="flat" id="notes"><span>Примечание 3 на с. <span data-notes></span></span></button></details>
+</section>
+</div>
+<section class="panel"><div class="tabs"><button id="groove" aria-pressed="true">Канавка</button><button id="ring" aria-pressed="false">Кольцо</button><small>мм</small></div>
+<table aria-label="Размеры"><tbody id="dims"></tbody></table><div class="note" id="info"></div>
+</section>
+</div>
+<div class="end spread"><span><span data-standard></span> с изменением № 1 · Технические требования по ГОСТ 13944-86</span><button class="flat" data-page="1" data-icon="book"><span id="openText"></span></button></div>
+
+<dialog id="catalog" aria-label="Все типоразмеры"><div class="bar spread"><h2>Типоразмеры</h2><div class="row"><input id="filter" aria-label="Фильтр по диаметру" type="search" inputmode="numeric"><button data-close aria-label="Закрыть" data-icon="close"></button></div></div><div class="scroll"><table><thead><tr id="columns"></tr></thead><tbody id="list"></tbody></table></div><div class="note">Выберите диаметр в первом столбце. Размеры в мм, нагрузка по примечанию 3 на с. <span data-notes></span>. Прочерк означает, что размер не задан.</div></dialog>
+<dialog id="scan" aria-label="Страницы ГОСТа"><div class="bar spread"><h2 id="scanTitle"></h2><div class="row tools"><select id="pages" aria-label="Страница документа"></select><button id="zoomout" aria-label="Уменьшить">−</button><button id="zoomin" aria-label="Увеличить">+</button><button data-close aria-label="Закрыть" data-icon="close"></button></div></div>
+<div class="scroll"><p id="scanError" role="status" hidden>Не удалось открыть скан. Откройте PDF по ссылке ниже или проверьте папку «Файлы» рядом с памяткой.</p><div id="canvas"><img alt="Страница стандарта" id="printed"><div id="mark"></div></div></div>
+<div class="foot spread"><span><span data-standard></span> · Скан из PDF</span><a download data-icon="download">Скачать PDF</a></div></dialog>
+<div id="toast" role="status" hidden></div>

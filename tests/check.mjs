@@ -53,6 +53,39 @@ for(const [i,r] of rows.entries()){
   assert((!i||rows[i-1].d<r.d) && r.d1<r.d && r.m>r.s && r.h>0);
   assert.equal(r.index,rows.slice(0,i).filter(x=>x.page===r.page).length);
 }
+const internal=JSON.parse(read("modules/components/retaining-rings/gost-13943-86/data.json"));
+assert.equal(internal.length,94);
+assert(!internal.some(r=>r.d===51));
+for(const [i,r] of internal.entries()){
+  assert((!i||internal[i-1].d<r.d) && r.d3<r.d && r.d<r.d1 && r.d1<r.d2);
+  assert(r.m>r.s && r.h>0 && r.tol>0 && r.plus>0 && r.minus>0 && r.load>0 && r.mass>0);
+  assert.equal(r.page,3+Math.floor(i/17));
+  assert.equal(r.index,i%17);
+  for(const key of ["a","r1","r2"])assert(r.d>=170?r[key]===null:r[key]>0);
+}
+// ГОСТ 13943-86, с. 3–8 и приложение на с. 10.
+for(const [d,...expected] of [
+  [8,8.5,.09,.9,.75,8.8,.36,.18,1.68,.14],
+  [30,31.5,.25,1.4,2.3,32.2,.50,.25,18,1.75],
+  [50,53,.30,1.9,4.5,54.2,.92,.46,60.7,6.8],
+  [115,119,.54,2.8,6,121.5,1.26,.63,183,40.9],
+  [175,180,.63,3.4,7.5,182.5,1.44,.72,348,105.4],
+  [320,328,.89,3.4,12,331,1.78,.89,1018,220.4]
+]){
+  const r=internal.find(r=>r.d===d);
+  assert.deepEqual([r.d1,r.tol,r.m,r.h,r.d2,r.plus,r.minus,r.load,r.mass],expected,"Отверстие Ø"+d);
+}
+for(const id of ["gost-13942-86","gost-13943-86"]){
+  const single=catalog.map(t=>t.kind==="component"?{...t,enabled:t.id===id}:t);
+  const tool=single.find(t=>t.id===id);
+  assert(store.scripts(single).includes(tool.module));
+  assert(store.binaryPaths(single).includes(store.scanPath(tool,tool.pages)));
+  for(const file of store.componentPaths(tool))assert(store.extraPaths(single).includes(file));
+  const disabled=single.find(t=>t.kind==="component" && !t.enabled);
+  assert(!store.scripts(single).includes(disabled.module));
+  assert(!store.binaryPaths(single).includes(disabled.document));
+  assert(!store.extraPaths(single).includes(store.componentPaths(disabled)[0]));
+}
 execFileSync(process.execPath,["tools/sync-local.mjs","--check"],{stdio:"inherit"});
 if(process.argv.includes("--migration")){
   const arg=process.argv.indexOf("--migration");
@@ -66,4 +99,4 @@ if(process.argv.includes("--migration")){
   assert.equal(fs.readFileSync("assets/logo/cuberpress.jpg").toString("base64"),old.match(/id="brand".*?base64,([^"]+)/)[1]);
   console.log("Исходные записи, порядок, все снимки, логотип и таблица ГОСТа совпали.");
 }
-console.log("Оборудование:",guide.equipment.length,"Разделы:",guide.sections.length,"Инструкции:",guide.topics.length,"Макросы:",guide.macros.length,"Снимки:",store.photos(guide).length,"Типоразмеры:",rows.length);
+console.log("Оборудование:",guide.equipment.length,"Разделы:",guide.sections.length,"Инструкции:",guide.topics.length,"Макросы:",guide.macros.length,"Снимки:",store.photos(guide).length,"Типоразмеры колец:",rows.length+internal.length);

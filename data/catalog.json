@@ -62,6 +62,7 @@
     "category": "Стопорные кольца",
     "standard": "ГОСТ 13942-86",
     "module": "modules/components/retaining-rings/gost-13942-86/index.js",
+    "viewDir": "modules/components/retaining-rings/",
     "document": "Файлы/ГОСТы/ГОСТ 13942-86.pdf",
     "scans": "Файлы/ГОСТы/13942-86/",
     "pages": 10,
@@ -75,7 +76,33 @@
       "13942–86 13942‑86 13942—86"
     ],
     "dependencies": [
+      "modules/components/retaining-rings/picker.js",
       "modules/components/retaining-rings/gost-13942-86/drawing.js"
+    ]
+  },
+  {
+    "id": "gost-13943-86",
+    "name": "Внутренние стопорные кольца",
+    "kind": "component",
+    "category": "Стопорные кольца",
+    "standard": "ГОСТ 13943-86",
+    "module": "modules/components/retaining-rings/gost-13943-86/index.js",
+    "viewDir": "modules/components/retaining-rings/",
+    "document": "Файлы/ГОСТы/ГОСТ 13943-86.pdf",
+    "scans": "Файлы/ГОСТы/13943-86/",
+    "pages": 11,
+    "enabled": true,
+    "keywords": [
+      "Инструменты",
+      "пружинные упорные плоские внутренние эксцентрические",
+      "внутреннее стопорное кольцо",
+      "диаметр отверстия в отверстие для отверстий",
+      "канавка канавки",
+      "13943–86 13943‑86 13943—86"
+    ],
+    "dependencies": [
+      "modules/components/retaining-rings/picker.js",
+      "modules/components/retaining-rings/gost-13943-86/drawing.js"
     ]
   }
 ]
