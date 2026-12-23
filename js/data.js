@@ -13,7 +13,7 @@ const GuideStore = (() => {
     const [settings,equipment,instructions,macros]=await Promise.all(paths.map(async path=>JSON.parse(await getText(path))));
     if(!settings.edition || !Array.isArray(equipment) || !equipment.length ||
        !Array.isArray(instructions.sections) || !Array.isArray(instructions.topics) || !Array.isArray(macros)){
-      throw Error("Ошибка структуры данных памятки. Проверьте файлы в data.");
+      throw Error("Ошибка структуры данных портала. Проверьте файлы в data.");
     }
     return {...settings,equipment,sections:instructions.sections,topics:instructions.topics,macros};
   }
@@ -36,7 +36,7 @@ const GuideStore = (() => {
   function componentPaths(tool) {
     const dir=tool.module.slice(0,tool.module.lastIndexOf("/")+1);
     const view=tool.viewDir || dir;
-    return [dir+"data.json",view+"style.css",view+"view.html"];
+    return [dir+"data.json",view+"style.css",view+"view.html","modules/components/common.css","modules/components/scan.html"];
   }
   function extraPaths(catalog) {
     const names=["data/catalog.json","CHANGELOG.md"];

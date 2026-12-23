@@ -67,7 +67,7 @@ async function downloadGuide(){
     copy.querySelector("#edit-mode").textContent="Редактировать";
     copy.querySelector("#github-key").removeAttribute("value");
     const url=URL.createObjectURL(new Blob(["<!doctype html>\n",copy.outerHTML],{type:"text/html;charset=utf-8"}));
-    const a=node("a");a.href=url;a.download="Инженерная памятка.html";
+    const a=node("a");a.href=url;a.download="Инженерный портал.html";
     document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }catch(error){

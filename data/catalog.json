@@ -104,5 +104,23 @@
       "modules/components/retaining-rings/picker.js",
       "modules/components/retaining-rings/gost-13943-86/drawing.js"
     ]
+  },
+  {
+    "id": "gost-23360-78",
+    "name": "Призматические шпонки",
+    "kind": "component",
+    "category": "Шпоночные соединения",
+    "standard": "ГОСТ 23360-78",
+    "module": "modules/components/parallel-keys/gost-23360-78/index.js",
+    "document": "Файлы/ГОСТы/ГОСТ 23360-78.pdf",
+    "scans": "Файлы/ГОСТы/23360-78/",
+    "pages": 19,
+    "enabled": true,
+    "keywords": [
+      "Инструменты",
+      "шпонка шпонки шпонок призматическая шпоночный паз вала втулки",
+      "посадки допуски шпоночные соединения",
+      "23360–78 23360‑78 23360—78"
+    ]
   }
 ]

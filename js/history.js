@@ -36,13 +36,13 @@ function historyView() {
     return;
   }
   const tools=row(box);
-  tools.append(button(readingHistory?"Загружаем…":"Обновить историю",()=>loadHistory()),anchor("Открыть на GitHub ↗","https://github.com/Lyt9i/pamyatka/commits/main"));
+  tools.append(button(readingHistory?"Загружаем…":"Обновить историю",()=>loadHistory()),anchor("Открыть на GitHub ↗","https://github.com/Lyt9i/engineering-portal/commits/main"));
   if(historyError) box.append(node("p",historyError,"warning"));
   if(!commits.length) box.append(node("p",hosted?"Здесь отображаются изменения страницы в ветке main.":"Для просмотра версий загрузите историю с GitHub. Восстановление доступно на сайте после входа.","lead"));
   commits.forEach((commit,index)=>{
     const item=node("article",undefined,"step-card");
     const heading=node("div",undefined,"topic-heading");
-    heading.append(node("h3",commit.message),anchor(commit.sha.slice(0,7),"https://github.com/Lyt9i/pamyatka/commit/"+commit.sha));
+    heading.append(node("h3",commit.message),anchor(commit.sha.slice(0,7),"https://github.com/Lyt9i/engineering-portal/commit/"+commit.sha));
     item.append(heading,node("p",prettyDate(commit.date)+" · "+commit.author));
     if(editing && session && session.sha!==commit.sha) item.append(button("Восстановить содержимое",async()=>{
       if (busy || !confirm("Заменить текущий черновик данными этой версии? Изменения появятся на сайте после публикации."))return;

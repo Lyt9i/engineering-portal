@@ -1,0 +1,60 @@
+<div class="spread title">
+  <div><div class="kicker"><b data-standard></b> <span>Шпоночные соединения</span></div><h1></h1></div>
+  <div class="row"><button id="all" data-icon="table">Все сечения <span id="count"></span></button><a class="download" download data-icon="download">Скачать ГОСТ</a></div>
+</div>
+<section class="controls">
+  <div><label for="diam">Диаметр вала d, мм</label><div class="step"><span>⌀</span><input id="diam" value="50" inputmode="decimal" maxlength="12" autocomplete="off"><span>мм</span></div></div>
+  <div><label for="section">Сечение b × h, мм</label><select id="section"></select></div>
+  <div><label for="length">Длина l, мм</label><select id="length"></select></div>
+  <div><label for="form">Исполнение</label><select id="form"><option value="1">1 · Оба торца круглые</option><option value="2">2 · Оба торца плоские</option><option value="3">3 · Один торец круглый</option></select></div>
+  <div><label for="fit">Соединение</label><select id="fit"><option value="free">Свободное</option><option value="normal" selected>Нормальное</option><option value="tight">Плотное</option></select></div>
+  <div class="spec"><strong id="name" aria-live="polite"></strong><button id="copy" aria-label="Копировать обозначение" data-icon="copy"><span>Копировать</span></button></div>
+</section>
+<section class="panel" id="empty" hidden role="status"><h2>Введите диаметр вала от 6 до 500 мм</h2><p>Используйте число в миллиметрах, например 50 или 50,1. За пределами таблицы подбор недоступен.</p></section>
+<p id="restricted" role="status" hidden>Только для крепления режущего инструмента. См. примечание 5 к таблице 1.</p>
+<div class="board" id="board">
+  <div>
+    <section class="panel">
+      <div class="spread bar"><h2 id="size"></h2><button class="flat" data-page="2" data-icon="expand">Чертёж ГОСТа</button></div>
+      <svg id="scheme" viewBox="0 0 510 210" role="img" aria-label="Шпонка в плане и поперечное сечение без масштаба">
+        <defs>
+          <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="#8ab5a5" stroke-width="1"/></pattern>
+          <marker id="arrow" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0L7 3L0 6Z" fill="#116249"/></marker>
+        </defs>
+        <g stroke="#183e36" stroke-width="2.2" fill="#dbeee6">
+          <path id="profile"/>
+          <path d="M365 75L371 69H439L445 75V123L439 129H371L365 123Z" fill="url(#hatch)"/>
+        </g>
+        <path stroke="#527c70" stroke-dasharray="15 4 2 4" d="M51 99H309 M350 99H460 M405 56V144"/>
+        <g stroke="#116249" fill="none">
+          <path d="M69 94V36 M291 94V36 M105 59H29 M105 139H29 M441 69H484 M441 129H484"/>
+          <path class="measure" d="M69 42H291"/><path class="measure" d="M35 59V139"/><path class="measure" d="M478 69V129"/>
+        </g>
+        <text x="180" y="32" id="lenLabel"></text><text transform="translate(24 99) rotate(-90)" id="widthLabel"></text>
+        <text transform="translate(499 99) rotate(-90)" id="heightLabel"></text>
+        <text x="180" y="181" id="formLabel"></text><text x="405" y="181">Сечение</text>
+      </svg>
+      <div class="foot spread"><span>Без масштаба · мм</span><button class="flat" id="keyTable" data-icon="book">Таблица 1</button></div>
+    </section>
+    <section class="panel specs">
+      <div class="spread bar"><h2>Размеры шпонки</h2><button class="flat" data-page="4">Ряд длин и примечания</button></div>
+      <table aria-label="Размеры шпонки, мм"><tbody id="keyDims"></tbody></table>
+      <div class="note" id="keyNote"></div>
+    </section>
+  </div>
+  <section class="panel">
+    <div class="spread bar"><h2>Пазы вала и втулки</h2><button class="flat" data-page="5" data-icon="expand">Чертёж 2</button></div>
+    <div class="spread foot"><strong id="range"></strong><button class="flat" id="verify" data-icon="book">Сверить строку</button></div>
+    <table aria-label="Размеры пазов, мм"><tbody id="dims"></tbody></table>
+    <div class="note">Размеры в мм. Отклонения указаны в порядке «верхнее / нижнее». Для ответственных соединений дно паза сопрягают со стенками по радиусу.</div>
+    <div class="spread bar check"><h2>Контрольные размеры</h2><button class="flat" data-page="8">Таблица 3</button></div>
+    <table aria-label="Расчёт по номиналам, мм"><tbody id="checks"></tbody></table>
+    <div class="note">Расчёт по номиналам, мм. На чертеже вала укажите один размер — предпочтительно t₁ или d − t₁. Для втулки укажите d + t₂.</div>
+  </section>
+</div>
+<div class="end spread"><span>ГОСТ 23360-78 · Переиздание 1993 г. с изменениями № 1 и 2</span><button class="flat" data-page="1" data-icon="book">Открыть документ · 19 стр.</button></div>
+<dialog id="catalog" aria-label="Все сечения">
+  <div class="bar spread"><h2>Сечения и размеры пазов, мм</h2><button data-close aria-label="Закрыть" data-icon="close"></button></div>
+  <div class="scroll"><table><thead><tr><th>b × h</th><th>Диаметр вала</th><th>Длина</th><th>t₁</th><th>t₂</th></tr></thead><tbody id="list"></tbody></table></div>
+  <div class="note">Нажмите на сечение, чтобы открыть пример для верхней границы диапазона. Звёздочкой отмечены шпонки только для крепления режущего инструмента.</div>
+</dialog>

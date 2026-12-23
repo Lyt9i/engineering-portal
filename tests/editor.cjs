@@ -4,7 +4,7 @@ const fs=require("node:fs"),path=require("node:path"),assert=require("node:asser
 const store=require("../js/data.js");
 const root=path.join(__dirname,"..");
 const read=name=>fs.readFileSync(path.join(root,name));
-const url="https://lyt9i.github.io/pamyatka/";
+const url="https://lyt9i.github.io/engineering-portal/";
 const mockKey="github_pat_"+"simulation";
 async function test(){
   const initial=await store.read(p=>read(p).toString());
@@ -36,13 +36,13 @@ async function test(){
       try{
         if(req.url().startsWith(url)){
           assert(!req.headers().authorization);
-          const file=decodeURIComponent(u.pathname.slice(10))||"index.html";
+          const file=decodeURIComponent(u.pathname.slice(new URL(url).pathname.length))||"index.html";
           assert(!file.includes(".."));
           return route.fulfill({path:path.join(root,file)});
         }
         assert.equal(u.host,"api.github.com");
         if(u.pathname==="/user")return reply({login:"DemoEditor"});
-        const endpoint=u.pathname.replace(/^\/repos\/Lyt9i\/pamyatka/,"");
+        const endpoint=u.pathname.replace(/^\/repos\/Lyt9i\/engineering-portal/,"");
         if(endpoint==="/commits")return reply([...commits.keys()].reverse().map(sha=>({
           sha,commit:{author:{date:"2026-12-23",name:"Test"},message:"Версия "+sha}
         })));

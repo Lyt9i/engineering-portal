@@ -75,7 +75,29 @@ for(const [d,...expected] of [
   const r=internal.find(r=>r.d===d);
   assert.deepEqual([r.d1,r.tol,r.m,r.h,r.d2,r.plus,r.minus,r.load,r.mass],expected,"Отверстие Ø"+d);
 }
-for(const id of ["gost-13942-86","gost-13943-86"]){
+// ГОСТ 23360-78, табл. 1 и 2. Два специальных сечения делят диапазон с обычными.
+const keys=JSON.parse(read("modules/components/parallel-keys/gost-23360-78/data.json"));
+assert.equal(keys.sections.length,28);
+unique(keys.sections.map(r=>r.b));
+assert.deepEqual(keys.sections.filter(r=>r.cuttingOnly).map(r=>r.b),[7,24]);
+let end=6;
+for(const r of keys.sections){
+  assert.equal(r.minD,end);
+  if(!r.cuttingOnly)end=r.maxD;
+  assert(r.maxD>r.minD && r.t1+r.t2>r.h);
+  assert(keys.lengths.includes(r.minL)&&keys.lengths.includes(r.maxL));
+  assert(keys.widthMicrons.find(row=>r.b<=row.maxB));
+}
+assert.equal(end,500);
+for(const [b,...expected] of [
+  [2,6,8,2,6,20,1.2,1], [8,22,30,7,18,90,4,3.3], [14,44,50,9,36,160,5.5,3.8],
+  [18,58,65,11,50,200,7,4.4], [24,85,95,14,63,250,9,5.4], [32,110,130,18,90,360,11,7.4],
+  [70,290,330,36,180,500,22,14.4], [100,440,500,50,250,500,31,19.5]
+]){
+  const r=keys.sections.find(r=>r.b===b);
+  assert.deepEqual([r.minD,r.maxD,r.h,r.minL,r.maxL,r.t1,r.t2],expected,"Шпонка b="+b);
+}
+for(const id of ["gost-13942-86","gost-13943-86","gost-23360-78"]){
   const single=catalog.map(t=>t.kind==="component"?{...t,enabled:t.id===id}:t);
   const tool=single.find(t=>t.id===id);
   assert(store.scripts(single).includes(tool.module));
@@ -99,4 +121,4 @@ if(process.argv.includes("--migration")){
   assert.equal(fs.readFileSync("assets/logo/cuberpress.jpg").toString("base64"),old.match(/id="brand".*?base64,([^"]+)/)[1]);
   console.log("Исходные записи, порядок, все снимки, логотип и таблица ГОСТа совпали.");
 }
-console.log("Оборудование:",guide.equipment.length,"Разделы:",guide.sections.length,"Инструкции:",guide.topics.length,"Макросы:",guide.macros.length,"Снимки:",store.photos(guide).length,"Типоразмеры колец:",rows.length+internal.length);
+console.log("Оборудование:",guide.equipment.length,"Разделы:",guide.sections.length,"Инструкции:",guide.topics.length,"Макросы:",guide.macros.length,"Снимки:",store.photos(guide).length,"Типоразмеры колец:",rows.length+internal.length,"Сечения шпонок:",keys.sections.length);

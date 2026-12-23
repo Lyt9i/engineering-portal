@@ -30,7 +30,7 @@ async function currentPage(key,ref="main"){
     const oldHTML=await text("index.html");
     const block=oldHTML.match(/<script\b[^>]*\bid=["']guide-data["'][^>]*>([\s\S]*?)<\/script>/i);
     guide=JSON.parse(block?.[1]||"null");
-    if(!guide?.edition||!guide.equipment?.length||!Array.isArray(guide.topics))throw Error("В этой версии нет данных памятки.");
+    if(!guide?.edition||!guide.equipment?.length||!Array.isArray(guide.topics))throw Error("В этой версии нет данных портала.");
   }
   return {sha,tree,guide};
 }
@@ -76,7 +76,7 @@ async function publishFiles(editor,draft){
   for(const [path,content] of photos)await add(path,content,"base64");
   for(const [path,content] of files)await add(path,content,"utf-8");
   const next=await post("/git/trees",{base_tree:tree,tree:changes});
-  const commit=await post("/git/commits",{tree:next.sha,parents:[sha],message:"Обновить инженерную памятку"});
+  const commit=await post("/git/commits",{tree:next.sha,parents:[sha],message:"Обновить инженерный портал"});
   // Только fast-forward. При гонке с другим редактором ветка не перезаписывается.
   await post("/git/refs/heads/main",{sha:commit.sha,force:false},"PATCH");
   return {sha:commit.sha,tree:next.sha,guide};

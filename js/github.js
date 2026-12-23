@@ -3,8 +3,8 @@
 const standalone=Boolean(el("offline-data").textContent.trim());
 const hosted = location.protocol !== "file:" && !standalone;
 const canSignIn = hosted && location.origin === "https://lyt9i.github.io" &&
-  ["/pamyatka/", "/pamyatka/index.html"].includes(location.pathname);
-const api = "https://api.github.com/repos/Lyt9i/pamyatka";
+  ["/engineering-portal/", "/engineering-portal/index.html"].includes(location.pathname);
+const api = "https://api.github.com/repos/Lyt9i/engineering-portal";
 const toggle = el("edit-mode");
 const saveStatus = el("save-state");
 const dialog = el("github-login");
@@ -38,7 +38,7 @@ async function github(key, path, options = {}) {
     const messages = {
       401:"Ключ недействителен или истёк. Проверьте ключ GitHub.",
       403:"GitHub отклонил запрос. Проверьте доступ к репозиторию, права Contents и лимит запросов.",
-      404:"Проверьте доступ к Lyt9i/pamyatka и наличие данных в ветке main.",
+      404:"Проверьте доступ к Lyt9i/engineering-portal и наличие данных в ветке main.",
       409:"Версия на GitHub изменилась. Скачайте HTML с вашими правками и войдите снова, чтобы сверить версии.",
       422:options.method==="PATCH"?"Ветка main изменилась или защищена. Черновик сохранён в этой вкладке. Скачайте HTML и сверьте версии.":"GitHub не принял изменения. Проверьте актуальность версии и правила ветки main."
     };
@@ -132,7 +132,7 @@ window.addEventListener("pageshow",event=>{
 publish.onclick = async () => {
   if (!session || busy || !canSignIn || !validated()) return;
   if (!dirty) {saveStatus.textContent="Нет изменений для публикации.";return;}
-  if (!confirm("Опубликовать тексты и все снимки в открытом репозитории Lyt9i/pamyatka?")) return;
+  if (!confirm("Опубликовать тексты и все снимки в открытом репозитории Lyt9i/engineering-portal?")) return;
   busy = true;
   publish.disabled = true;
   el("sign-out").disabled = true;

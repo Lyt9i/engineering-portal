@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/mobile.css">
 </head>
 <body>
-<p id="startup" role="status">Загружаем памятку…</p>
+<p id="startup" role="status">Загружаем портал…</p>
 <div id="shell" hidden>
 <aside id="rail">
 <button id="brand" aria-label="На главную"><img src="assets/logo/cuberpress.jpg" alt="Cuberpress"></button>
@@ -39,7 +39,7 @@
 </div>
 <div class="quick-grid" id="quick"></div>
 </section>
-<section id="naming" class="view" hidden><h1>Обозначения</h1><section id="practice"><nav class="tabs" aria-label="Разделы памятки"><button type="button" data-tab="model" aria-pressed="true">Конструктор</button><button data-tab="verify" aria-pressed="false">Проверить имя</button><button type="button" data-tab="tree" aria-pressed="false">Дерево сборок</button><button type="button" data-tab="items" aria-pressed="false">Самостоятельные позиции</button></nav>
+<section id="naming" class="view" hidden><h1>Обозначения</h1><section id="practice"><nav class="tabs" aria-label="Разделы портала"><button type="button" data-tab="model" aria-pressed="true">Конструктор</button><button data-tab="verify" aria-pressed="false">Проверить имя</button><button type="button" data-tab="tree" aria-pressed="false">Дерево сборок</button><button type="button" data-tab="items" aria-pressed="false">Самостоятельные позиции</button></nav>
 <section id="model"><nav id="equipment-tabs" class="chips" aria-label="Виды оборудования"></nav><div class="editor" id="equipment-editor" hidden=""></div>
 <p id="model-note" class="lead"></p><div class="split"><div class="controls"><div id="model-form"></div><div id="drawing"></div></div><div class="panel" aria-live="polite"><span class="panelTitle">Код модели</span><strong id="result" class="bigcode"></strong><p id="explain"></p><div class="rule"></div><span class="panelTitle">Полное имя файла</span><code id="full"></code><div class="tools" id="copy-tools"></div><p id="copy-status" role="status"></p></div></div>
 <details open=""><summary>Как макрос читает полное имя</summary><p><code>Код Номер Суффикс_Наименование</code></p><p>Между кодом, номером и суффиксом ставят по одному пробелу. Всё до нижнего подчёркивания — обозначение, всё после него — наименование. Вокруг <code>_</code> пробелов нет.</p></details>
@@ -70,7 +70,7 @@
 </main></div></div>
 <dialog id="github-login" aria-labelledby="github-caption">
   <h2 id="github-caption">Вход редактора</h2>
-  <p>Для публикации нужен персональный ключ GitHub с доступом к <strong>Lyt9i/pamyatka</strong> и правом <strong>Contents → Read and write</strong>.</p>
+  <p>Для публикации нужен персональный ключ GitHub с доступом к <strong>Lyt9i/engineering-portal</strong> и правом <strong>Contents → Read and write</strong>.</p>
   <label for="github-key">Ключ GitHub</label>
   <input id="github-key" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
   <p>Ключ действует в этой вкладке до выхода или перезагрузки. Сайт отправляет его только в GitHub API.</p>

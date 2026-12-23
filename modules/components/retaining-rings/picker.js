@@ -4,18 +4,18 @@ function showRetainingRings(host,tool,assets,config) {
   const {internal,diagram,bounds,scanHeight,ringNote}=config;
   const part=internal?"отверстия":"вала";
   const notes=Number(Object.keys(bounds).at(-1));
-  if(host.shadowRoot)return;
-  const root=host.attachShadow({mode:"open"});
-  const view=document.createElement("template");
-  view.innerHTML=assets.template;
-  root.append(view.content);
   const rows=assets.rows;
-  const style=document.createElement("style");
-  style.textContent=assets.css;
-  root.prepend(style);
-  const $=id=>root.getElementById(id);
-  root.querySelector("h1").textContent=tool.name;
-  root.querySelectorAll("[data-standard]").forEach(el=>el.textContent=tool.standard);
+  let current,tab='groove';
+  const {root,$,scan}=mountComponent(host,tool,assets,p=>{
+    if(current?.page!==p){
+      return {title:['','Область применения','Чертёж и варианты исполнения',...Array(notes-3).fill('Размеры'),'Размеры и примечания','Примеры обозначений','Теоретическая масса','Информационные данные'][p]};
+    }
+    const a=bounds[p],i=current.index;
+    return {title:'Строка для '+part+' ⌀ '+current.d+' мм',mark:{
+      left:internal?'6%':'6.7%',width:internal?'87.5%':'87.2%',
+      top:a[i]/scanHeight*100+'%',height:(a[i+1]-a[i])/scanHeight*100+'%'
+    }};
+  });
   root.querySelectorAll("[data-notes]").forEach(el=>el.textContent=notes);
   $("purpose").textContent="Эксцентрические кольца для "+(internal?"отверстий":"валов");
   $("count").textContent="("+rows.length+")";
@@ -24,21 +24,10 @@ function showRetainingRings(host,tool,assets,config) {
   $("examples").textContent=notes+1;
   $("mount").textContent=internal?"в отверстии":"на валу";
   root.querySelector("[data-part]").textContent=part;
-  $("notes").dataset.page=notes;
+  $("notes").onclick=()=>scan(notes);
   $("openText").textContent="Открыть документ · "+tool.pages+" стр.";
   $("filter").placeholder="⌀ "+part;
-  const pdf=assetURL(tool.document);
-  root.querySelectorAll("a[download]").forEach(a=>{
-    a.href=pdf;a.download=tool.standard+".pdf";
-    if(location.protocol==="file:" && !standalone){
-      a.target="_blank";a.rel="noopener";a.textContent="Открыть PDF";
-    }
-  });
-  const icons={download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',table:'M3 4h18v16H3zM3 10h18M3 15h18M10 10v10',copy:'M8 8h12v13H8zM15 5V3H4v13h1',expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',close:'M5 5l14 14M19 5 5 19'};
-  root.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+icons[el.dataset.icon]+'"/></svg>'));
   const fmt=(x,n=1)=>x==null?'—':x.toLocaleString('ru-RU',{minimumFractionDigits:n,maximumFractionDigits:Math.max(n,3),useGrouping:false});
-  let current,tab='groove',timer;
-  function message(t){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=t;timer=setTimeout(()=>$('toast').hidden=true,2400)}
   const draw=diagram(root,fmt);
   const massDigits=r=>internal?(r.mass<10?2:1):3;
   const loadDigits=r=>r.load<10?2:r.load>=100?0:1;
@@ -96,11 +85,6 @@ function showRetainingRings(host,tool,assets,config) {
   }
   $('diam').oninput=refresh;$('diam').onfocus=e=>e.target.select();$('steel').onchange=refresh;
   $('diam').onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();$(e.key==='ArrowUp'?'next':'prev').click()}};
-  $('copy').onclick=async()=>{
-   if(!current)return;
-   try{await navigator.clipboard.writeText($('name').textContent);message('Обозначение скопировано')}
-   catch{let s=window.getSelection(),r=document.createRange();r.selectNodeContents($('name'));s.removeAllRanges();s.addRange(r);message(document.execCommand('copy')?'Обозначение скопировано':'Нажмите Ctrl+C для копирования')}
-  };
   const columns=['d','d1','tol','m','h','s','d2','plus','minus','d3','d4','b','a','l','r2','r1','D','e','load','mass','page'];
   $('columns').innerHTML=['d','d₁','Откл. d₁','m H13','h ≥','s','d₂','+ d₂','− d₂','d₃ ≈','d₄','b ≈','a ≤','l ≈','r₂ ≤','r₁ ≈',internal?'D ≤':'D ≥','e','кН*','г/шт. ≈','Стр.'].map(t=>'<th>'+t+'</th>').join('');
   function cell(r,k){
@@ -119,35 +103,6 @@ function showRetainingRings(host,tool,assets,config) {
   $('all').onclick=()=>{$('filter').value='';catalog();$('catalog').showModal();$('catalog').querySelector('.scroll').scrollLeft=0;$('list').querySelector('.active')?.scrollIntoView({block:'center'})};
   $('filter').oninput=catalog;
   $('list').onclick=e=>{let tr=e.target.closest('[data-d]');if(tr){choose(tr.dataset.d);$('catalog').close()}};
-  root.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-  let zoom=1;
-  function scale(z){
-   zoom=Math.min(5,Math.max(1,z));let landscape=$('pages').value>=2&&$('pages').value<=notes;
-   $('canvas').style.width=(landscape?100:Math.min(100,65000/$('scan').querySelector('.scroll').clientWidth))*zoom+'%';
-   $('zoomin').disabled=zoom>=5;$('zoomout').disabled=zoom<=1;
-   if(!$('mark').hidden)$('mark').scrollIntoView({block:'center',inline:'nearest'});
-  }
-  function scan(p){
-   if(!$('scan').open)$('scan').showModal();
-   $('pages').value=p;
-   let marked=current?.page===p;
-   $('scanTitle').textContent=marked?'Строка для '+part+' ⌀ '+current.d+' мм':['','Область применения','Чертёж и варианты исполнения',...Array(notes-3).fill('Размеры'),'Размеры и примечания','Примеры обозначений','Теоретическая масса','Информационные данные'][p];
-   $('mark').hidden=!marked;
-   if(marked){
-    let a=bounds[p],i=current.index;
-    Object.assign($('mark').style,{left:internal?'6%':'6.7%',width:internal?'87.5%':'87.2%',top:a[i]/scanHeight*100+'%',height:(a[i+1]-a[i])/scanHeight*100+'%'});
-   }
-   let sc=$('scan').querySelector('.scroll');sc.scrollTop=0;sc.scrollLeft=0;
-   $('printed').onload=()=>{$('canvas').hidden=false;scale(1);if(!marked)sc.scrollTop=0};
-   $('canvas').hidden=true;
-   $('scanError').hidden=true;
-   $('printed').onerror=()=>{ $('scanError').hidden=false; };
-   $('printed').src=assetURL(scanPath(tool,p));
-  }
-  for(let i=1;i<=tool.pages;i++)$('pages').add(new Option('Страница '+i,i));
-  $('pages').onchange=e=>scan(Number(e.target.value));
-  $('zoomin').onclick=()=>scale(zoom*1.5);$('zoomout').onclick=()=>scale(zoom/1.5);
   $('verify').onclick=()=>scan(current.page);
-  root.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>scan(Number(b.dataset.page)));
   refresh();
 }

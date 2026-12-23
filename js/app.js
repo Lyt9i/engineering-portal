@@ -72,6 +72,6 @@ async function startGuide(){
 }
 
 startGuide().catch(error=>{
-  el("startup").textContent="Не удалось открыть памятку. "+error.message+" Обновите страницу или проверьте комплект файлов.";
+  el("startup").textContent="Не удалось открыть портал. "+error.message+" Обновите страницу или проверьте комплект файлов.";
   console.error(error);
 });

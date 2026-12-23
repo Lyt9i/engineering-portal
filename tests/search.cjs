@@ -69,10 +69,51 @@ async function test(){
     await picker.locator("#mark").waitFor();
     assert.equal(await picker.locator("#pages").inputValue(),"4");
     await page.keyboard.press("Escape");
+    await picker.locator("summary").click();
+    await picker.locator("#notes").click();
+    assert.equal(await picker.locator("#pages").inputValue(),"8");
+    await page.keyboard.press("Escape");
     await picker.locator("nav").getByText(/13942/).click();
     assert.equal(await picker.locator("#diam").inputValue(),"50");
     await picker.locator("nav").getByText(/13943/).click();
     assert.equal(await picker.locator("#diam").inputValue(),"30");
+    await q.click();
+    await page.keyboard.insertText("23360");
+    await page.keyboard.press("Enter");
+    await picker.getByRole("heading",{name:"Призматические шпонки"}).waitFor();
+    await checkClosed();
+    const part=id=>picker.locator("#"+id);
+    for(const s of ["","-2","5,99","500.1","12а"]){
+      await part("diam").fill(s);
+      assert(await part("board").isHidden());
+      assert(await part("copy").isDisabled());
+    }
+    for(const [d,b] of [["6","2"],["8","2"],["8,01","3"],["50","14"],["50.1","16"],["95","25"],["500","100"],["30","8"]]){
+      await part("diam").fill(d);
+      assert.equal(await part("section").inputValue(),b);
+      assert(await part("copy").isDisabled());
+    }
+    await part("section").selectOption("7");
+    assert(await part("restricted").isVisible());
+    await part("diam").fill("60");
+    assert(await part("restricted").isHidden());
+    await part("length").selectOption("100");
+    assert.equal(await part("name").textContent(),"Шпонка 18×11×100 ГОСТ 23360-78");
+    await part("form").selectOption("2");
+    assert.equal(await part("name").textContent(),"Шпонка 2–18×11×100 ГОСТ 23360-78");
+    assert.match(await part("checks").innerText(),/64,4/);
+    for(const [fit,field] of [["normal","0 / −0,043"],["free","+0,120 / +0,050"],["tight","−0,018 / −0,061"]]){
+      await part("fit").selectOption(fit);
+      assert((await part("dims").textContent()).includes(field));
+    }
+    await part("all").click();
+    assert.equal(await picker.locator("#list tr").count(),28);
+    await picker.locator("#list button").last().click();
+    assert.equal(await part("diam").inputValue(),"500");
+    await part("verify").click();
+    await part("mark").waitFor();
+    assert.equal(await part("pages").inputValue(),"7");
+    await page.keyboard.press("Escape");
     assert.deepEqual(errors,[]);
     console.log("OK — смена раздела, фоновый ввод, номер чертежа, /, стрелки, Esc, Enter и мобильный поиск");
   }finally{await browser.close();}
