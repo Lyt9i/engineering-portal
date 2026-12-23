@@ -1,8 +1,12 @@
 "use strict";
 
+let portalQuery="";
+
 function initSearch() {
   const input=el("query"), matches=el("matches");
-  el("finder").prepend(icon("search"));
+  const finder=el("finder");
+  finder.prepend(icon("search"));
+  finder.addEventListener("submit",event=>event.preventDefault());
   const lower=text=>text.toLocaleLowerCase("ru").replaceAll("ё","е");
   function search() {
     const q=lower(input.value.trim());
@@ -68,15 +72,36 @@ function initSearch() {
     operations.forEach((op,i)=>add(op.name,"Расчёты",op.fields.map(f=>f[0]),()=>go("calc",i)));
     if(!matches.childElementCount)matches.append(node("p","Совпадений нет"));
   }
-  input.oninput=search;
-  input.onfocus=search;
+  // При смене раздела браузер может подставить номер чертежа вместо запроса.
+  // Вне фокуса поле закрыто для автозаполнения. Принимаем только ввод в поиске.
+  input.onfocus=()=>{
+    input.readOnly=false;
+    if(input.value!==portalQuery)input.value=portalQuery;
+    if(portalQuery && matches.hidden)search();
+  };
+  input.onblur=()=>{input.readOnly=true;};
+  function ignoreAutofill(){
+    if(document.activeElement===input && !input.matches(":autofill"))return false;
+    if(input.value!==portalQuery)input.value=portalQuery;
+    return true;
+  }
+  input.oninput=()=>{
+    if(ignoreAutofill())return;
+    portalQuery=input.value;
+    search();
+  };
+  input.onchange=ignoreAutofill;
   document.addEventListener("keydown",event=>{
     if(el("components").contains(event.target) && (event.composedPath()[0].matches("input,select") || event.target.shadowRoot?.querySelector("dialog[open]")))return;
     if(event.key==="Escape"){clearSearch();menu(false);}
     if(event.key==="/" && !event.target.matches("input,textarea,select") && !document.querySelector("dialog[open]")){
       event.preventDefault();input.focus();
     }
-    if (!matches.hidden && event.key==="Enter" && event.target===input) matches.querySelector("button")?.click();
+    if (!matches.hidden && event.key==="Enter" && event.target===input && !event.isComposing) {
+      event.preventDefault();
+      input.blur();
+      matches.querySelector("button")?.click();
+    }
     if(!matches.hidden && event.key==="ArrowDown" && el("finder").contains(event.target)) {
       event.preventDefault();
       (event.target===input?matches.querySelector("button"):event.target.nextElementSibling)?.focus();
@@ -88,5 +113,6 @@ function initSearch() {
   document.addEventListener("click",event=>{if(!el("finder").contains(event.target)) matches.hidden=true;});
 }
 function clearSearch() {
+  portalQuery="";
   el("query").value="";el("matches").hidden=true;el("matches").replaceChildren();
 }

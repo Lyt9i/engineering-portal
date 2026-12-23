@@ -22,7 +22,10 @@
 <div id="workspace">
 <header id="topbar">
 <button class="icon" id="menu" aria-label="Меню"></button>
-<div id="finder"><input id="query" type="search" autocomplete="off" placeholder="Поиск по порталу" aria-label="Поиск по порталу"><kbd>/</kbd><div id="matches" hidden></div></div>
+<form id="finder" role="search" autocomplete="off">
+  <input id="query" name="portal-search" type="search" autocomplete="off" readonly placeholder="Поиск по порталу" aria-label="Поиск по порталу">
+  <kbd>/</kbd><div id="matches" hidden></div>
+</form>
 <nav class="actions" aria-label="Редактирование"><button id="edit-mode" aria-pressed="false">Редактировать</button><button id="publish" hidden>Сохранить и опубликовать</button><button id="export">Скачать HTML</button><button id="sign-out" hidden>Выйти</button></nav>
 </header>
 <main id="top">
