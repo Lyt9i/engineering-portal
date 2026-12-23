@@ -1,0 +1,7 @@
+*.html text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+offline/*.js text eol=lf -diff linguist-generated=true

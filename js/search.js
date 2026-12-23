@@ -1,0 +1,92 @@
+"use strict";
+
+function initSearch() {
+  const input=el("query"), matches=el("matches");
+  el("finder").prepend(icon("search"));
+  const lower=text=>text.toLocaleLowerCase("ru").replaceAll("ё","е");
+  function search() {
+    const q=lower(input.value.trim());
+    matches.replaceChildren();
+    matches.hidden=!q;
+    if(!q) return;
+    const terms=q.split(/\s+/);
+    function add(name,kind,content,action) {
+      const text=lower([name,kind,...content].join(" "));
+      if (!terms.every(term=>text.includes(term))) return;
+      const b=button("",()=>{clearSearch();action();});
+      b.append(node("strong",name),node("span",kind));
+      matches.append(b);
+    }
+    data.equipment.forEach((e,i)=>{
+      const fields=e.fields.flatMap(f=>[f.name,f.unit,f.on,f.off,f.code,...(f.options||[]).flatMap(o=>[o.name,o.code])]);
+      let horizontal=false;
+      const example=e.prefix+e.fields.map(f=>{
+        if(f.whenHorizontal && !horizontal) return "";
+        if(f.type==="number") return f.initial;
+        if(f.type==="separator") return f.sign;
+        if(f.type==="choice") {
+          const code=f.options[0]?.code||"";
+          if(f.key==="orientation") horizontal=code==="Г";
+          return code;
+        }
+        return f.checked?f.code:"";
+      }).join("");
+      add(e.name+" · "+e.prefix,"Обозначения",[example,e.note,e.noun,...fields],()=>go("naming","model",i));
+    });
+    for(const [tab,title] of [["model","Конструктор"],["tree","Дерево сборок"],["items","Самостоятельные позиции"],["verify","Проверить имя"]]) {
+      add(title,"Обозначения",[],()=>go("naming",tab));
+      el(tab).querySelectorAll("details").forEach(d=>add(d.querySelector("summary").textContent,title,[d.textContent],()=>{
+        go("naming",tab);d.open=true;d.scrollIntoView({block:"center"});
+      }));
+    }
+    el("outline").querySelectorAll(".node").forEach(b=>add(b.innerText||b.textContent,"Дерево сборок",[b.textContent],()=>{
+      go("naming","tree");b.click();b.focus();
+    }));
+    for(const sec of data.sections) {
+      for(const g of sec.groups) add(g.name,sec.name,[],()=>{
+        go("pdm",sec.id);sub=g.id;topic=-1;render();
+      });
+      add(sec.name,"Раздел",[],()=>go("pdm",sec.id));
+      data.topics.forEach((t,i)=>{
+        if(t.section!==sec.id || !viewing(t))return;
+        const name=sec.groups.find(x=>x.id===t.sub)?.name||"";
+        const title=[sec.name,name,t.name].filter(Boolean).join(" / ");
+        add(t.name,sec.name,[name],()=>go("pdm",sec.id,i));
+        t.steps.forEach((step,j)=>add(step.title,title,[step.body,step.note,...(step.captions||[])],()=>{
+          go("pdm",sec.id,i);
+          const li=el("topic-reader").querySelectorAll("li")[j];
+          li.tabIndex=-1;li.focus();li.scrollIntoView({block:"center"});
+        }));
+      });
+    }
+    data.macros.forEach((m,i)=>add(m.name,"Макросы",[m.usage,m.description,m.versions],()=>{
+      go("macros");el("macro-"+i).scrollIntoView({block:"center"});
+    }));
+    for(const tool of catalog.filter(t=>t.enabled && t.kind==="component")){
+      add(tool.name+" · "+tool.standard,"Подбор комплектующих", [tool.category,...tool.keywords],()=>go("components",tool.id));
+    }
+    operations.forEach((op,i)=>add(op.name,"Расчёты",op.fields.map(f=>f[0]),()=>go("calc",i)));
+    if(!matches.childElementCount)matches.append(node("p","Совпадений нет"));
+  }
+  input.oninput=search;
+  input.onfocus=search;
+  document.addEventListener("keydown",event=>{
+    if(el("components").contains(event.target) && (event.composedPath()[0].matches("input,select") || event.target.shadowRoot?.querySelector("dialog[open]")))return;
+    if(event.key==="Escape"){clearSearch();menu(false);}
+    if(event.key==="/" && !event.target.matches("input,textarea,select") && !document.querySelector("dialog[open]")){
+      event.preventDefault();input.focus();
+    }
+    if (!matches.hidden && event.key==="Enter" && event.target===input) matches.querySelector("button")?.click();
+    if(!matches.hidden && event.key==="ArrowDown" && el("finder").contains(event.target)) {
+      event.preventDefault();
+      (event.target===input?matches.querySelector("button"):event.target.nextElementSibling)?.focus();
+    }
+    if(!matches.hidden && event.key==="ArrowUp" && matches.contains(event.target)){
+      event.preventDefault();(event.target.previousElementSibling||input).focus();
+    }
+  });
+  document.addEventListener("click",event=>{if(!el("finder").contains(event.target)) matches.hidden=true;});
+}
+function clearSearch() {
+  el("query").value="";el("matches").hidden=true;el("matches").replaceChildren();
+}

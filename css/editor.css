@@ -1,0 +1,13 @@
+#section-editor{margin-top:0}
+.chapters hr{border:0;border-top:1px solid var(--line);width:100%;margin:7px 0}
+.pdmgrid{gap:20px}
+.pdmgrid>*{min-width:0}
+.editor{padding:16px}
+.editor label{overflow-wrap:anywhere}
+.blockedit{background:var(--paper)}
+.editor textarea{min-height:100px}
+.editor button{font-size:14px}
+.editor .thumb{width:100px;max-height:85px}
+#admin{font-size:14px;padding:10px 14px;margin:0 0 12px}
+#dirty{color:var(--blue)}
+#sizes{color:var(--muted);margin-left:auto}

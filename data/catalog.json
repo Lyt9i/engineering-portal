@@ -1,0 +1,81 @@
+[
+  {
+    "id": "hydraulic-force",
+    "kind": "calculator",
+    "category": "Расчёты",
+    "name": "Усилие гидроцилиндра",
+    "module": "modules/calculators/hydraulic-force.js",
+    "enabled": true
+  },
+  {
+    "id": "cylinder-speed",
+    "kind": "calculator",
+    "category": "Расчёты",
+    "name": "Скорость штока",
+    "module": "modules/calculators/cylinder-speed.js",
+    "enabled": true
+  },
+  {
+    "id": "oil-volume",
+    "kind": "calculator",
+    "category": "Расчёты",
+    "name": "Объём масла",
+    "module": "modules/calculators/oil-volume.js",
+    "enabled": true
+  },
+  {
+    "id": "pump-flow",
+    "kind": "calculator",
+    "category": "Расчёты",
+    "name": "Подача насоса",
+    "module": "modules/calculators/pump-flow.js",
+    "enabled": true
+  },
+  {
+    "id": "sheet-weight",
+    "kind": "calculator",
+    "category": "Расчёты",
+    "name": "Масса листа",
+    "module": "modules/calculators/sheet-weight.js",
+    "enabled": true
+  },
+  {
+    "id": "tube-weight",
+    "kind": "calculator",
+    "category": "Расчёты",
+    "name": "Масса профильной трубы",
+    "module": "modules/calculators/tube-weight.js",
+    "enabled": true
+  },
+  {
+    "id": "unit-converter",
+    "kind": "calculator",
+    "category": "Расчёты",
+    "name": "Перевод единиц",
+    "module": "modules/calculators/unit-converter.js",
+    "enabled": true
+  },
+  {
+    "id": "gost-13942-86",
+    "name": "Наружные стопорные кольца",
+    "kind": "component",
+    "category": "Стопорные кольца",
+    "standard": "ГОСТ 13942-86",
+    "module": "modules/components/retaining-rings/gost-13942-86/index.js",
+    "document": "Файлы/ГОСТы/ГОСТ 13942-86.pdf",
+    "scans": "Файлы/ГОСТы/13942-86/",
+    "pages": 10,
+    "enabled": true,
+    "keywords": [
+      "Инструменты",
+      "пружинные упорные плоские наружные эксцентрические",
+      "стопорное кольцо",
+      "диаметр вала штока",
+      "канавка канавки",
+      "13942–86 13942‑86 13942—86"
+    ],
+    "dependencies": [
+      "modules/components/retaining-rings/gost-13942-86/drawing.js"
+    ]
+  }
+]
