@@ -43,6 +43,32 @@ componentTypes.set("gost-23360-78",function(host,tool,assets){
     $("heightLabel").textContent="h = "+current.h;
     $("lenLabel").textContent=$("length").value?"l = "+$("length").value:"l";
   }
+  // Чертёж 2 и таблица 3. Все размеры на схеме в мм, геометрия без масштаба.
+  function drawControl(tol){
+    const {b,t1,t2}=current;
+    const nominal=x=>x.toLocaleString("ru-RU",{useGrouping:false,maximumFractionDigits:10,minimumFractionDigits:1});
+    const shaft=nominal(d-t1),hub=nominal(d+t2);
+    // Длинная дробная часть не должна перекрывать отклонения и стрелки.
+    function dimension(id,text,limit){
+      const label=$(id);
+      label.textContent=text;
+      label.removeAttribute("textLength");
+      if(label.getComputedTextLength()>limit){
+        label.setAttribute("lengthAdjust","spacingAndGlyphs");
+        label.setAttribute("textLength",limit);
+      }
+    }
+    dimension("sectionDiameter","⌀ "+String(d).replace(".",","),118);
+    dimension("shaftValue",shaft,62);
+    dimension("hubValue",hub,62);
+    $("shaftDeviation").textContent="−"+tol;
+    $("hubDeviation").textContent="+"+tol;
+    $("slotWidth").textContent="b = "+b;
+    $("shaftDepth").textContent="t₁ = "+fmt(t1);
+    $("hubDepth").textContent="t₂ = "+fmt(t2);
+    $("control").setAttribute("aria-label","Сечение А–А. Диаметр "+d+" мм. Вал d − t₁ = "+shaft+
+      " мм, отклонения 0 и −"+tol+" мм. Втулка d + t₂ = "+hub+" мм, отклонения +"+tol+" и 0 мм.");
+  }
   function render(){
     if(!current)return;
     const {b,h,t1,t2,minL,maxL,cuttingOnly}=current;
@@ -67,8 +93,7 @@ componentTypes.set("gost-23360-78",function(host,tool,assets){
     $("dims").innerHTML=width("Паз вала",shaft)+width("Паз втулки",hub)+
       line("t₁","Глубина на валу",fmt(t1),plus)+line("t₂","Глубина во втулке",fmt(t2),plus)+
       line("r₁, s₁","Радиус или фаска 45°",edge(group(slotEdges)));
-    const nominal=x=>x.toLocaleString("ru-RU",{useGrouping:false,maximumFractionDigits:10,minimumFractionDigits:1});
-    $("checks").innerHTML=line("d − t₁","Вал",nominal(d-t1),"0 / −"+tol)+line("d + t₂","Втулка",nominal(d+t2),plus);
+    drawControl(tol);
     draw();
   }
   function selectSection(){

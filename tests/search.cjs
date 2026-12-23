@@ -101,7 +101,24 @@ async function test(){
     assert.equal(await part("name").textContent(),"Шпонка 18×11×100 ГОСТ 23360-78");
     await part("form").selectOption("2");
     assert.equal(await part("name").textContent(),"Шпонка 2–18×11×100 ГОСТ 23360-78");
-    assert.match(await part("checks").innerText(),/64,4/);
+    assert.equal(await part("hubValue").textContent(),"64,4");
+    for(const [d,shaft,hub,tol] of [
+      ["6","4,8","7,0","0,1"],["52","46,0","56,3","0,2"],
+      ["52,25","46,25","56,55","0,2"],["500","469,0","519,5","0,3"]
+    ]){
+      await part("diam").fill(d);
+      assert.doesNotMatch(await part("longitudinal").textContent(),/d\s*=|⌀/);
+      assert.equal(await part("sectionDiameter").textContent(),"⌀ "+d);
+      assert.equal(await part("shaftValue").textContent(),shaft);
+      assert.equal(await part("hubValue").textContent(),hub);
+      assert.equal(await part("shaftDeviation").textContent(),"−"+tol);
+      assert.equal(await part("hubDeviation").textContent(),"+"+tol);
+    }
+    await picker.locator('[data-page="8"]').click();
+    await part("printed").waitFor();
+    assert.equal(await part("pages").inputValue(),"8");
+    await page.keyboard.press("Escape");
+    await part("diam").fill("60");
     for(const [fit,field] of [["normal","0 / −0,043"],["free","+0,120 / +0,050"],["tight","−0,018 / −0,061"]]){
       await part("fit").selectOption(fit);
       assert((await part("dims").textContent()).includes(field));
