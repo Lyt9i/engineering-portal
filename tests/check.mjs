@@ -129,11 +129,31 @@ assert(threads[5].find(r=>r.size==="3 1/2").outer.warning);
 assert.equal(threads[6].find(r=>r.size==="1/2").inner.df,"22.0");
 assert.deepEqual(pitch(7,4).normal,["6","1.6","1.0"]);
 assert.equal(pitch(7,48).outer.delta,"-52.8");
-for(const id of ["gost-13942-86","gost-13943-86","gost-23360-78","gost-10549-80"]){
+const rgc=catalog.find(t=>t.id==="rgc-seals");
+const {db:seals,pages:drawings}=JSON.parse(read(store.componentPaths(rgc)[0]));
+assert.equal(Object.keys(seals).length,26); // G5 изготавливается по размерам посадки
+assert.equal(Object.values(seals).flat().length,1500);
+assert.deepEqual(Object.keys(drawings).sort(),[...Object.keys(seals),"G5"].sort());
+assert.deepEqual(Object.keys(drawings).sort(),Object.keys(rgc.figures).sort());
+for(const [profile,table] of Object.entries(seals)){
+  if(!["G4","G4L","O"].includes(profile))unique(table.map(row=>row[0]));
+  for(const [,diameter,seat,width,page] of table){
+    assert(width>0 && page>=drawings[profile] && page<=128);
+    if(diameter===null || profile==="O")continue;
+    assert(diameter>0 && seat>0);
+    assert(/^(P|G1|GP5)/.test(profile)?diameter>seat:diameter<seat,profile);
+  }
+}
+assert.deepEqual(seals.P2.find(r=>r[0]==="P2-100"),["P2-100",100,85.7,6.3,10,0,2]);
+assert.deepEqual(seals.UR.filter(r=>r[1]===50).map(r=>r[2]),[60,65]);
+assert(!seals.RG1.some(r=>r[0]==="RG1-100-105-12,5"));
+assert.deepEqual(seals.O.find(r=>r[1]==="3,00").slice(2,5),["2,3±0,12",4,89]);
+for(const id of ["gost-13942-86","gost-13943-86","gost-23360-78","gost-10549-80","rgc-seals"]){
   const single=catalog.map(t=>t.kind==="component"?{...t,enabled:t.id===id}:t);
   const tool=single.find(t=>t.id===id);
   assert(store.scripts(single).includes(tool.module));
-  assert(store.binaryPaths(single).includes(store.scanPath(tool,tool.pages)));
+  if(tool.scans)assert(store.binaryPaths(single).includes(store.scanPath(tool,tool.pages)));
+  for(const figure of Object.values(rgc.figures))assert.equal(store.binaryPaths(single).includes(figure),id===rgc.id);
   for(const file of store.componentPaths(tool))assert(store.extraPaths(single).includes(file));
   const disabled=single.find(t=>t.kind==="component" && !t.enabled);
   if(id!=="gost-10549-80"){

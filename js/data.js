@@ -36,7 +36,9 @@ const GuideStore = (() => {
   function componentPaths(tool) {
     const dir=tool.module.slice(0,tool.module.lastIndexOf("/")+1);
     const view=tool.viewDir || dir;
-    return [dir+"data.json",view+"style.css",view+"view.html","modules/components/common.css","modules/components/scan.html"];
+    const files=[dir+"data.json",view+"style.css",view+"view.html"];
+    if(tool.scans)files.push("modules/components/common.css","modules/components/scan.html");
+    return files;
   }
   function extraPaths(catalog) {
     const names=["data/catalog.json","CHANGELOG.md"];
@@ -49,6 +51,7 @@ const GuideStore = (() => {
     const paths=["assets/logo/cuberpress.jpg"];
     for(const t of catalog.filter(t=>t.enabled && t.kind==="component")){
       paths.push(t.document);
+      if(t.figures)paths.push(...Object.values(t.figures));
       for(let i=1;i<=t.pages;i++) paths.push(scanPath(t,i));
     }
     return paths;

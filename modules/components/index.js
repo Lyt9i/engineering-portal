@@ -28,7 +28,7 @@ async function showComponents(){
   if(componentViews.has(active.id))return;
   host.textContent="Загружаем размеры…";
   try{
-    const [json,css,template,common,scan]=await Promise.all(GuideStore.componentPaths(active).map(resourceText));
+    const [json,css,template,common="",scan=""]=await Promise.all(GuideStore.componentPaths(active).map(resourceText));
     if(!host.isConnected)return;
     host.replaceChildren();
     componentTypes.get(active.id)(host,active,{rows:JSON.parse(json),css:common+"\n"+css,template:template+scan});
