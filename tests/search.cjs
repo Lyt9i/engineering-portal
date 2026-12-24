@@ -131,6 +131,55 @@ async function test(){
     await part("mark").waitFor();
     assert.equal(await part("pages").inputValue(),"7");
     await page.keyboard.press("Escape");
+    await q.click();
+    await page.keyboard.insertText("10549");
+    await page.keyboard.press("Enter");
+    await part("family").waitFor();
+    assert.match(await part("dims").textContent(),/2,8 \/ 1,6 \/ 1,0/);
+    for(const bad of ["0","-12","12а","2,2","12.5.1"]){
+      await part("diam").fill(bad);
+      assert(await part("copy").isDisabled());
+    }
+    await part("diam").fill("");
+    assert.match(await part("calc").textContent(),/укажите/);
+    await part("diam").fill("12");
+    assert.match(await part("calc").textContent(),/9,8 мм/);
+    await part("side").selectOption("inner");
+    assert.match(await part("calc").textContent(),/12,7 мм/);
+    await part("size").selectOption({label:"0,5"});
+    await part("diam").fill("5,99");
+    assert(await part("copy").isDisabled());
+    assert.match(await part("groove").textContent(),/f = —/);
+    await part("diam").fill("6");
+    assert.match(await part("groove").textContent(),/f = 2,0/);
+    await part("variants").locator('[value=narrow]').click();
+    assert.match(await part("groove").textContent(),/f = 1,0/);
+    await part("verify").click();
+    await part("mark").waitFor();
+    assert.equal(await part("pages").inputValue(),"3");
+    await page.keyboard.press("Escape");
+    await part("family").selectOption("3");
+    await part("size").selectOption({label:"5"});
+    await part("side").selectOption("outer");
+    assert.equal(await part("size").inputValue(),"");
+    assert(await part("verify").isDisabled());
+    await part("all").click();
+    await part("list").locator("button").last().click();
+    assert(await part("copy").isDisabled());
+    assert.match(await part("hint").textContent(),/две строки/);
+    await part("family").selectOption("7");
+    await part("starts").fill("2");
+    assert.match(await part("groove").textContent(),/f = 12/);
+    assert.match(await part("dims").textContent(),/d − 5,2/);
+    await part("leadScan").click();
+    await part("mark").waitFor();
+    assert.match(await part("scanTitle").textContent(),/Шаг 8 мм/);
+    await page.keyboard.press("Escape");
+    for(const bad of ["","0","2,5","13"]){
+      await part("starts").fill(bad);
+      assert(await part("copy").isDisabled());
+      assert.match(await part("groove").textContent(),/f = —/);
+    }
     assert.deepEqual(errors,[]);
     console.log("OK — смена раздела, фоновый ввод, номер чертежа, /, стрелки, Esc, Enter и мобильный поиск");
   }finally{await browser.close();}

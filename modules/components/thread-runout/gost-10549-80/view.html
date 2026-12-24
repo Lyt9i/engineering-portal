@@ -1,0 +1,57 @@
+<div class="spread title">
+  <div><div class="kicker"><b data-standard></b> <span>Резьбовые соединения</span></div><h1></h1></div>
+  <div class="row"><button id="all" data-icon="table">Все размеры</button><a class="download" download data-icon="download">Скачать ГОСТ</a></div>
+</div>
+<section class="controls">
+  <div><label for="family">Вид резьбы</label>
+    <select id="family">
+      <option value="1">Метрическая</option>
+      <option value="3">Трубная цилиндрическая</option>
+      <option value="5">Трубная коническая</option>
+      <option value="6">Коническая дюймовая 60°</option>
+      <option value="7">Трапецеидальная</option>
+    </select>
+  </div>
+  <div><label for="side">Расположение</label><select id="side"><option value="outer">Наружная</option><option value="inner">Внутренняя</option></select></div>
+  <div><label for="size" id="sizeLabel">Шаг P, мм</label><select id="size"></select></div>
+  <div id="diamField"><label for="diam">Диаметр d, мм</label><div class="step"><span>⌀</span><input id="diam" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="Для расчёта" aria-describedby="hint"></div></div>
+  <div id="startsField" hidden><label for="starts">Число заходов</label><div class="step"><input id="starts" inputmode="numeric" maxlength="5" autocomplete="off" value="1" aria-describedby="hint"></div></div>
+  <div class="spec"><strong id="name" aria-live="polite"></strong><button id="copy" aria-label="Копировать результат" data-icon="copy"><span>Копировать</span></button></div>
+</section>
+<p id="hint" role="status" hidden></p>
+<div class="board">
+  <div class="stack">
+    <section class="panel">
+      <div class="spread bar"><h2 id="profileTitle">Профиль проточки</h2><button class="flat" id="drawing" data-icon="expand">Чертёж ГОСТа</button></div>
+      <div class="tabs" id="variants" aria-label="Вариант проточки">
+        <button value="normal">Нормальная</button><button value="narrow">Узкая</button><button value="type2">Тип 2</button>
+      </div>
+      <div id="groove" class="sheet"></div>
+      <div id="calc" class="foot"></div>
+    </section>
+    <section class="panel" id="runoutPanel">
+      <div class="spread bar"><h2>Сбег, недорез и фаска</h2><button class="flat" id="figures" data-icon="book"></button></div>
+      <div id="runout" class="sheet"></div>
+      <div class="foot">Схемы без масштаба. Размеры в миллиметрах.</div>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel">
+      <div class="spread bar"><h2 id="source"></h2><button class="flat" id="verify" data-icon="book">Сверить строку</button></div>
+      <div class="foot" id="selection"></div>
+      <table aria-label="Табличные размеры, мм"><tbody id="dims"></tbody></table>
+      <div id="leadNote" class="note" hidden><span></span> <button class="flat" id="leadScan" data-icon="book">Строка для f</button></div>
+      <div class="note" id="notes"></div>
+    </section>
+    <section class="panel">
+      <div class="spread bar"><h2>Условия применения</h2><button class="flat" data-page="11" data-icon="book">Пункты 9–12</button></div>
+      <div class="note"><p id="conditions"></p><p>Предельные отклонения диаметра и ширины проточки назначают по конструктивным требованиям к детали (п. 12).</p></div>
+    </section>
+  </div>
+</div>
+<div class="end spread"><span>ГОСТ 10549-80 · Издание с изменением № 1</span><button class="flat" data-page="1" data-icon="book">Открыть документ · 12 стр.</button></div>
+<dialog id="catalog" aria-label="Все размеры">
+  <div class="bar spread"><h2 id="listTitle"></h2><button data-close aria-label="Закрыть" data-icon="close"></button></div>
+  <div class="scroll"><table><thead id="head"></thead><tbody id="list"></tbody></table></div>
+  <div class="note">Выберите строку для подбора. Размеры в мм. Знаком * отмечены ограничения или спорные записи. Прочерк означает, что размер не задан.</div>
+</dialog>

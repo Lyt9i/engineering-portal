@@ -97,13 +97,51 @@ for(const [b,...expected] of [
   const r=keys.sections.find(r=>r.b===b);
   assert.deepEqual([r.minD,r.maxD,r.h,r.minL,r.maxL,r.t1,r.t2],expected,"Шпонка b="+b);
 }
-for(const id of ["gost-13942-86","gost-13943-86","gost-23360-78"]){
+// ГОСТ 10549-80. Десятичные значения оставлены строками с точностью скана.
+const threads=JSON.parse(read("modules/components/thread-runout/gost-10549-80/data.json"));
+assert.deepEqual(Object.values(threads).map(t=>t.length),[24,24,26,26,16,10,23]);
+for(const [table,items] of Object.entries(threads)){
+  for(const [i,r] of items.entries()){
+    assert(r.page>=2 && r.page<=10 && r.y[0]<r.y[1] && r.y[1]<=1450);
+    if(items[i-1]?.page===r.page)assert.equal(items[i-1].y[1],r.y[0]);
+    if(r.p && i)assert(items[i-1].p<r.p);
+    for(const side of ["outer","inner"]){
+      const row={...r,...r[side]};
+      if(row.normal)assert.equal(row.normal.length,3);
+      if(row.narrow)assert.equal(row.narrow.length,3);
+      if(row.type2)assert.equal(row.type2.length,2);
+      if(row.delta)assert.equal(Math.sign(Number(row.delta)),table==="1"||table==="7"&&side==="outer"?-1:1);
+    }
+  }
+}
+const pitch=(table,p)=>threads[table].find(r=>r.p===p);
+assert.equal(pitch(1,.2).normal,null);
+assert.deepEqual(pitch(1,1.5).x,["2.8","1.6","1.0"]);
+assert.deepEqual(pitch(1,1.5).type2,["4.6","2.5"]);
+assert.equal(pitch(1,6).delta,"-9.0");
+assert.deepEqual(threads[2].filter(r=>r.minD===6).map(r=>r.p),[.5,.75]);
+assert.equal(pitch(2,.8).delta,null);
+assert.deepEqual(pitch(2,3).a,[null,"9.0"]);
+assert.deepEqual(pitch(2,6).x,[null,null]);
+assert.deepEqual(threads[3].filter(r=>r.size==="5").map(r=>r.df),["134.5","160.0"]);
+assert.equal(threads[4].at(-1).df,"165.0");
+assert(threads[5].find(r=>r.size==="3 1/2").outer.warning);
+assert.equal(threads[6].find(r=>r.size==="1/2").inner.df,"22.0");
+assert.deepEqual(pitch(7,4).normal,["6","1.6","1.0"]);
+assert.equal(pitch(7,48).outer.delta,"-52.8");
+for(const id of ["gost-13942-86","gost-13943-86","gost-23360-78","gost-10549-80"]){
   const single=catalog.map(t=>t.kind==="component"?{...t,enabled:t.id===id}:t);
   const tool=single.find(t=>t.id===id);
   assert(store.scripts(single).includes(tool.module));
   assert(store.binaryPaths(single).includes(store.scanPath(tool,tool.pages)));
   for(const file of store.componentPaths(tool))assert(store.extraPaths(single).includes(file));
   const disabled=single.find(t=>t.kind==="component" && !t.enabled);
+  if(id!=="gost-10549-80"){
+    const thread=single.find(t=>t.id==="gost-10549-80");
+    assert(!store.scripts(single).includes(thread.module));
+    assert(!store.binaryPaths(single).includes(thread.document));
+    assert(!store.extraPaths(single).includes(store.componentPaths(thread)[0]));
+  }
   assert(!store.scripts(single).includes(disabled.module));
   assert(!store.binaryPaths(single).includes(disabled.document));
   assert(!store.extraPaths(single).includes(store.componentPaths(disabled)[0]));

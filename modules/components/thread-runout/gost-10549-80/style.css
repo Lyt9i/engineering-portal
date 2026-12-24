@@ -1,0 +1,61 @@
+.controls{grid-template-columns:1.55fr 1fr 1fr 1fr;gap:14px;padding:17px 20px 13px}
+.controls[data-fields="5"]{grid-template-columns:1.5fr 1fr .85fr 1fr .95fr}
+.controls[data-fields="3"]{grid-template-columns:1.5fr 1fr 1fr}
+.controls>div{min-width:0}
+.controls .spec{grid-column:1/-1;border-top:1px solid #ffffff36;padding-top:11px;height:auto}
+.spec strong{font-size:16px;font-weight:550;line-height:1.5}
+.step input{font-size:18px;background:white;color:#172822}
+.step input::placeholder{font-size:14px;font-weight:400}
+.step span{margin-right:0}
+.board{grid-template-columns:minmax(0,1.15fr) minmax(410px,1fr);gap:16px}
+.stack{display:grid;min-width:0;gap:16px}
+.bar,.title .row{flex-wrap:wrap;gap:6px}
+.bar{padding:10px 16px}
+.tabs button{min-height:44px;font-size:15px}
+.sheet{background-color:#fbfefd;background-image:linear-gradient(#e9efed 1px,transparent 1px),linear-gradient(90deg,#e9efed 1px,transparent 1px);background-size:22px 22px}
+.sheet svg{display:block;width:100%;margin:auto;max-height:300px}
+.sheet text{font:600 18px 'Segoe UI',sans-serif;fill:#116249;paint-order:stroke;stroke:#fbfefd;stroke-width:5px;stroke-linejoin:round;text-anchor:middle}
+.sheet p{color:#172822;text-align:center;padding:35px 20px}
+.outline,.thin,.guide{stroke:#203a34;stroke-width:2.2;stroke-linejoin:round}
+path.outline,.guide,.thin{fill:none}
+.thin,.guide{stroke-width:1.3}
+.guide{stroke:#116249}
+.gdim{marker-start:url(#gArrow);marker-end:url(#gArrow)}
+.rdim{marker-start:url(#rArrow);marker-end:url(#rArrow)}
+#selection{background:var(--soft);font-weight:600;color:var(--ink);border:0}
+#dims td{padding-top:9px;padding-bottom:9px}
+#dims td:first-child{width:auto;white-space:nowrap}
+#dims td:last-child{white-space:nowrap}
+#calc{font-size:14px}
+.note p+p{margin-top:7px}
+#leadNote{border-bottom:1px solid var(--line);color:var(--ink)}
+#hint{margin:0 0 16px;padding:11px 15px;border:1px solid #dc8d35;border-left-width:5px;border-radius:8px;font-weight:600}
+#catalog{max-width:min(96vw,880px)}
+@container (max-width:970px){
+  .controls,.controls[data-fields="5"]{grid-template-columns:1.4fr 1fr 1fr}
+  .board{grid-template-columns:1fr}
+  .stack{gap:12px}
+  .spec button span{display:none}
+}
+@container (max-width:650px){
+  .controls,.controls[data-fields]{padding:14px;gap:11px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .controls>div:first-child,.controls[data-fields="4"] #diamField{grid-column:1/-1}
+  .controls label,.tabs button{font-size:13px}
+  .spec strong,select{font-size:14px}
+  select{padding:0 6px}
+  .bar{padding:9px 11px}
+  .tabs{gap:10px;padding:0 10px}
+  .bar .flat{padding:3px;font-size:13px}
+  .sheet text{font-size:20px}
+  #dims td{padding:8px 5px}
+  #dims td:first-child{padding-left:10px;font-size:15px}
+  #dims td:last-child{padding-right:10px;font-size:14px;white-space:normal}
+  .note{padding:11px}
+}
+@container (max-width:400px){
+  .tabs{flex-wrap:wrap;gap:5px}
+  .tabs button{font-size:12px}
+  .bar h2{font-size:15px}
+  .bar .flat svg{display:none}
+  #dims td,#dims small{font-size:12px}
+}
