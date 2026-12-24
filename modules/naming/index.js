@@ -17,6 +17,35 @@ function inScope(f, e, state) {
   const orientation=e.fields.find(item=>item.key==="orientation");
   return !f.whenHorizontal || (orientation && orientation.options?.[Number(state.orientation || 0)]?.code==="Г");
 }
+function cylinderRule(){
+  return data.equipment.find(e=>e.prefix==="ЦГ" && e.fields.filter(f=>f.type==="number").length===3);
+}
+function modelDescription(e,state){
+  let code=e.prefix.trim(),problem="";
+  const words=[e.noun.trim()];
+  for(const f of e.fields){
+    if(!inScope(f,e,state))continue;
+    const value=state[f.key];
+    if(f.type==="separator")code+=f.sign;
+    else if(f.type==="number"){
+      const size=value??f.initial;
+      if(!/^[1-9]\d*$/.test(size))problem="Введите положительное целое число.";
+      code+=size;words.push(size,f.unit);
+    }else if(f.type==="choice"){
+      const option=f.options[value??0];
+      if(option){code+=option.code;words.push(option.name);}
+      else problem="Добавьте вариант выбора в редакторе.";
+    }else{
+      const checked=value??f.checked;
+      if(checked)code+=f.code;
+      words.push(checked?f.on||f.name:f.off);
+    }
+  }
+  return {code,title:words.filter(Boolean).join(" "),problem};
+}
+function drawingDesignation(code,number="0000.0000",kind="СБ",variant=""){
+  return code+" "+number+(variant?"-"+variant:"")+" "+kind;
+}
 function renderModel() {
   const e=data.equipment[group], state=sample(e), form=el("model-form");
   form.replaceChildren(); el("model-note").textContent=e.note;
@@ -48,32 +77,13 @@ function renderModel() {
   client.addEventListener("input",()=>{state.client=client.value;preview();});
   drawOptions(state,preview);
   function preview() {
-    let code=e.prefix.trim(), problem="";
-    const words=[e.noun.trim()];
-    for (const f of e.fields) {
-      if (!inScope(f,e,state)) continue;
-      if (f.type==="separator") {
-        code+=f.sign;
-        continue;
-      }
-      const input=el(f.key);
-      if (f.type==="number") {
-        if (!/^[1-9]\d*$/.test(input.value)) problem="Введите положительное целое число.";
-        code+=input.value; words.push(input.value,f.unit);
-      } else if (f.type==="choice") {
-        const o=f.options[input.selectedIndex];
-        if (o) {code+=o.code;words.push(o.name);} else problem="Добавьте вариант выбора в редакторе.";
-      } else {
-        if (input.checked) code+=f.code;
-        words.push(input.checked ? f.on||f.name : f.off);
-      }
-    }
+    let {code,title,problem}=modelDescription(e,state);
     const customer=client.value.trim();
     if (/[()_\\/:*?"<>|]/.test(customer)) problem="Проверьте имя заказчика: скобки, подчёркивание и служебные символы файла недопустимы.";
     if (customer) code+="("+customer+")";
     el("result").textContent=problem?"Проверьте ввод":code || "—";
-    el("explain").textContent=problem || (e.fields.length ? words.filter(Boolean).join(" ") : "Задан только вид оборудования.") + (customer?" · для «"+customer+"»":"");
-    drawName(code,words.filter(Boolean).join(" "),problem,state,e);
+    el("explain").textContent=problem || (e.fields.length ? title : "Задан только вид оборудования.") + (customer?" · для «"+customer+"»":"");
+    drawName(code,title,problem,state,e);
   }
   preview();
   const table=node("table",undefined,"dictionary"),head=table.createTHead().insertRow(),body=table.createTBody();
@@ -177,7 +187,7 @@ function drawName(code,auto,problem,state,e) {
   }
   if (state.variant && !/^(?:0[1-9]|[1-9]\d)$/.test(variant)) problem="Исполнение должно быть от -01 до -99.";
   const error=problem || info.error || nameError(title);
-  const prefix=code+" "+number+(variant?"-"+variant:"")+" "+kind;
+  const prefix=drawingDesignation(code,number,kind,variant);
   const full=prefix+"_"+title;
   el("full").textContent=error?"—":full;
   el("copy-status").textContent=error || "Уровень "+info.level+" из 5 · Входит в "+(info.parent?code+" "+info.parent+" СБ":"—");

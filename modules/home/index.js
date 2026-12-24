@@ -1,7 +1,7 @@
 "use strict";
 
 function home() {
-  const cylinder=data.equipment.find(e=>e.prefix==="ЦГ" && e.fields.filter(f=>f.type==="number").length===3);
+  const cylinder=cylinderRule();
   const fields=el("demo-fields");
   fields.replaceChildren();
   const jump=el("demo-open");
@@ -22,13 +22,7 @@ function home() {
       el("demo-code").textContent=a<=b?"D > d":"Проверьте размеры";return;
     }
     if(cylinder) inputs.forEach((input,i)=>values[dimensions[i].key]=input.value);
-    let i=0;
-    const code=cylinder?cylinder.prefix+cylinder.fields.map(f=>{
-      if(f.type==="number")return inputs[i++].value;
-      if(f.type==="separator")return f.sign;
-      if(f.type==="choice")return f.options[values[f.key]||0]?.code||"";
-      return (values[f.key]??f.checked)?f.code:"";
-    }).join(""):[a,b,l].join(" / ");
+    const code=cylinder?modelDescription(cylinder,values).code:[a,b,l].join(" / ");
     el("demo-code").textContent=code;
     drawCylinder(a,b,l);
   }

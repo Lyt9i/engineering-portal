@@ -1,0 +1,136 @@
+// Запуск с Playwright из корня проекта, как для tests/editor.cjs.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const fs=require('node:fs/promises');
+
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.BROWSER_PATH});
+ try{
+  const page=await browser.newPage();
+  page.setDefaultTimeout(10000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+  const $=s=>page.locator('#components '+s);
+  async function open(){
+   await page.locator('#navigation').getByText('Подбор комплектующих').click();
+   await $('.chips button').filter({hasText:'RGC'}).click();
+   await $('#rod').waitFor();
+  }
+  await page.goto(pathToFileURL('index.html').href);
+  const demo=page.locator('#demo-fields input');
+  await demo.nth(0).fill('100');
+  await demo.nth(1).fill('50');
+  await demo.nth(2).fill('500');
+  await page.locator('#demo-open').click();
+  const designation='ЦГ100.50-500 0000.0000 СБ',title='Гидроцилиндр 100 мм 50 мм 500 мм';
+  assert.equal(await page.locator('#full').innerText(),designation+'_'+title);
+  await open();
+  assert(await $('#clearKit').isDisabled());
+  for(const [bore,expected] of [[30,'29,6'],[31,'30,5'],[80,'79,5'],[80.5,''],[81,'80,4'],[125,'124,4'],[126,'125,3'],[250,'249,3'],[251,'250,2'],['','']]){
+   await $('#bore').fill(String(bore));
+   assert.equal(await $('#piston').inputValue(),expected);
+  }
+  const ur=$('[data-code="UR"]');
+  await ur.click();
+  assert.equal(await $('#sizes .match').count(),0);
+  await $('#close').click();
+  await $('#rod').fill('50,0');
+  await ur.click();
+  assert.equal(await $('#sizes .match').count(),2);
+  await $('#allSizes').click();
+  assert.equal(await $('#sizes tbody tr').count(),2);
+  await $('#sizes .pick').first().click();
+  await $('#allSizes').click();
+  await $('#sizes .pick').first().click();
+  await $('#close').click();
+  assert.equal(await $('.kitRow').count(),2);
+  assert.equal(await $('.kitRow strong').count(),1);
+  await $('.kitRow input').first().fill('0');
+  assert(await $('#download').isDisabled());
+  await $('.kitRow input').first().fill('3');
+  await page.reload();
+  await open();
+  assert.equal(await $('.kitRow input').first().inputValue(),'3');
+  await $('#rod').fill('50.1');
+  await ur.click();
+  assert.equal(await $('#sizes .match').count(),0);
+  assert.equal(await $('#sizes .pick').count(),50);
+  await $('#close').click();
+  await $('.remove').last().click();
+  await $('#rod').fill('-1');
+  assert(await $('#download').isDisabled());
+  await $('#rod').fill('50');
+  await $('#bore').fill('100');
+  await $('#stroke').fill('500');
+  assert.equal(await $('#designation,#cylinderName').count(),0);
+  assert(!(await $('form').innerText()).includes(designation));
+  assert.equal(await $('#piston').inputValue(),'99,4');
+  await $('#piston').fill('99');
+  await $('#working').selectOption('custom');
+  await $('#manualPressure').fill('22,5');
+  assert(await $('#pressureNote').isVisible());
+  await page.reload();
+  await open();
+  assert.equal(await $('#working').inputValue(),'custom');
+  assert.equal(await $('#manualPressure').inputValue(),'22,5');
+  await $('#working').selectOption('25');
+  assert(await $('#pressureNote').isHidden());
+  assert.equal(await $('#pressure').inputValue(),'25');
+  await $('[data-code="P2"]').click();
+  assert.match(await $('#sizes .match').innerText(),/P2-100/);
+  await $('#sizes .match .pick').click();
+  await $('#close').click();
+  assert.equal(await $('.kitRow').count(),2);
+  assert.equal(await $('.kitRow strong').count(),0);
+  await $('#working').selectOption('40');
+  assert.equal(await $('.kitRow strong').count(),0);
+  await $('#piston').fill('98.99');
+  assert.equal(await $('.kitRow strong').count(),1);
+  await $('#piston').fill('99');
+  await page.reload();
+  await open();
+  assert.equal(await $('#piston').inputValue(),'99');
+  assert.equal(await $('#working').inputValue(),'40');
+  await $('#autoPiston').click();
+  assert.equal(await $('#piston').inputValue(),'99,4');
+  // Текст рисуется на холсте до упаковки страниц в PDF.
+  await page.evaluate(()=>{
+   window.reportLines=[];
+   const draw=CanvasRenderingContext2D.prototype.fillText;
+   CanvasRenderingContext2D.prototype.fillText=function(...args){
+    window.reportLines.push(args[0]);
+    return draw.apply(this,args);
+   };
+  });
+  const download=page.waitForEvent('download');
+  await $('#download').click();
+  const file=await download;
+  assert.equal(file.suggestedFilename(),'Комплект RGC '+designation+'.pdf');
+  const pdf=await fs.readFile(await file.path());
+  assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
+  const lines=await page.evaluate(()=>window.reportLines);
+  assert(lines.some(line=>String(line).includes(designation)&&line.includes(title)));
+  for(const name of ['Назначение','Материалы','Условия работы'])assert.equal(lines.filter(line=>line===name).length,2);
+  assert(lines.some(line=>String(line).includes('TPE G7248')));
+  page.once('dialog',d=>d.dismiss());
+  await $('#clearKit').click();
+  assert.equal(await $('.kitRow').count(),2);
+  page.once('dialog',d=>d.accept());
+  await $('#clearKit').click();
+  assert(await $('#download').isDisabled());
+  await page.reload();
+  await open();
+  assert.equal(await $('.kitRow').count(),0);
+  assert.equal(await $('#bore').inputValue(),'100');
+  assert.equal(await $('#stroke').inputValue(),'500');
+  await $('#bore').fill('80');
+  assert.equal(await $('#piston').inputValue(),'79,5');
+  await $('button[type=reset]').click();
+  assert.equal(await $('#piston').inputValue(),'');
+  assert.equal(await $('#working').inputValue(),'');
+  assert.deepEqual(errors,[]);
+  console.log('RGC — обозначение, зазоры, давление, подбор, сохранение, очистка и PDF проверены.');
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

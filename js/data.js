@@ -56,6 +56,7 @@ const GuideStore = (() => {
     for(const t of catalog.filter(t=>t.enabled && t.kind==="component")){
       paths.push(t.document);
       if(t.figures)paths.push(...Object.values(t.figures));
+      if(t.products)paths.push(...Object.values(t.products));
       for(let i=1;i<=t.pages;i++) paths.push(scanPath(t,i));
     }
     return paths;

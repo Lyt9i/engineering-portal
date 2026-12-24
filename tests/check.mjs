@@ -168,11 +168,16 @@ assert.equal(threads[6].find(r=>r.size==="1/2").inner.df,"22.0");
 assert.deepEqual(pitch(7,4).normal,["6","1.6","1.0"]);
 assert.equal(pitch(7,48).outer.delta,"-52.8");
 const rgc=catalog.find(t=>t.id==="rgc-seals");
-const {db:seals,pages:drawings}=JSON.parse(read(store.componentPaths(rgc)[0]));
+const {db:seals,pages:drawings,info:profiles}=JSON.parse(read(store.componentPaths(rgc)[0]));
+assert.deepEqual(Object.keys(profiles).sort(),Object.keys(drawings).sort());
+for(const [code,profile] of Object.entries(profiles)){
+  for(const key of ["purpose","materials","limits"])assert(profile[key]?.trim(),code+" "+key);
+}
 assert.equal(Object.keys(seals).length,26); // G5 изготавливается по размерам посадки
 assert.equal(Object.values(seals).flat().length,1500);
 assert.deepEqual(Object.keys(drawings).sort(),[...Object.keys(seals),"G5"].sort());
 assert.deepEqual(Object.keys(drawings).sort(),Object.keys(rgc.figures).sort());
+assert.deepEqual(Object.keys(drawings).sort(),Object.keys(rgc.products).sort());
 for(const [profile,table] of Object.entries(seals)){
   if(!["G4","G4L","O"].includes(profile))unique(table.map(row=>row[0]));
   for(const [,diameter,seat,width,page] of table){
@@ -191,7 +196,7 @@ for(const id of ["gost-13942-86","gost-13943-86","gost-23360-78","gost-10549-80"
   const tool=single.find(t=>t.id===id);
   assert(store.scripts(single).includes(tool.module));
   if(tool.scans)assert(store.binaryPaths(single).includes(store.scanPath(tool,tool.pages)));
-  for(const figure of Object.values(rgc.figures))assert.equal(store.binaryPaths(single).includes(figure),id===rgc.id);
+  for(const image of [...Object.values(rgc.figures),...Object.values(rgc.products)])assert.equal(store.binaryPaths(single).includes(image),id===rgc.id);
   for(const file of store.componentPaths(tool))assert(store.extraPaths(single).includes(file));
   const disabled=single.find(t=>t.kind==="component" && !t.enabled);
   if(id!=="gost-10549-80"){

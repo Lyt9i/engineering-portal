@@ -7,7 +7,8 @@ root.innerHTML=assets.template;
 root.prepend(style);
 // Строка RGC: индекс, рабочий Ø, посадочный Ø, B, страница PDF, отметка *, доп. параметр.
 // Для O используются сечение и глубина H, для G4 и G4L — толщина S вместо посадочного Ø.
-const {db,pages}=assets.rows;
+const {db,pages,info}=assets.rows;
+db.G5=[['G5',null,null,null,pages.G5]];
 const $=s=>root.querySelector(s), $$=s=>[...root.querySelectorAll(s)];
 $('#standard').textContent=tool.standard;
 const fmt=v=>typeof v==='number'?v.toLocaleString('ru-RU',{useGrouping:false,maximumFractionDigits:6}):v;
@@ -54,17 +55,69 @@ function icon(k){
  return '<svg class="shape" viewBox="0 0 50 38" aria-hidden="true">'+(p?'<path class="'+cls+'" d="'+p+'"/>':'')+more+'</svg>';
 }
 const label={bore:'гильзы',rod:'штока',tail:'хвостовика',piston:'поршня'};
-const fields=$$('form input');
+const working=$('#working'),pressure=$('#pressure'),piston=$('#piston');
+working.add(new Option('Не задано',''));
+for(const option of pressure.options)working.add(option.cloneNode(true));
+working.add(new Option('Другое…','custom'));
+const fields=$$('form input'),controls=[...fields,working,pressure];
+let autoPiston=true;
+const storageKey='cuberpress-rgc-10.1';
+const kit=new Map();
+const itemKey=(part,k,row)=>JSON.stringify([part.key,k,...row.slice(0,4)]);
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
+ for(const field of controls){
+  const value=saved.fields?.[field.id];
+  if(typeof value!=='string'||value.length>80)continue;
+  if(field===working&&value&&value!=='custom'){
+   working.value=String(Number(value.replace(',','.')));
+   if(!working.value){
+    working.value='custom';
+    $('#manualPressure').value=value;
+   }
+  }else if(!field.options||[...field.options].some(o=>o.value===value))field.value=value;
+ }
+ autoPiston=typeof saved.autoPiston==='boolean'?saved.autoPiston:!piston.value;
+ if(Array.isArray(saved.items)){
+  const catalog=new Map();
+  for(const p of parts)for(const k of p.codes)for(const row of db[k])catalog.set(itemKey(p,k,row),{p,k,row});
+  for(const {id,qty} of saved.items){
+   if(catalog.has(id)&&Number.isInteger(qty)&&qty>0&&qty<=999999)kit.set(id,{...catalog.get(id),qty});
+  }
+ }
+}catch{$('#storageError').hidden=false}
+function save(){
+ const fields=Object.fromEntries(controls.map(f=>[f.id,f.value]));
+ const items=Array.from(kit,([id,{qty}])=>({id,qty}));
+ try{localStorage.setItem(storageKey,JSON.stringify({fields,items,autoPiston}))}
+ catch{$('#storageError').hidden=false}
+}
 let dims={},invalid=false,listMode=false,matched=[],pdfURL;
 function read(){
  const d={},bad=new Set(),messages=[];
+ const custom=working.value==='custom';
+ $('#customPressure').hidden=!custom;
+ if(working.value&&!custom)d.working=+working.value;
  function error(key,msg){bad.add(key);messages.push(msg)}
  for(const field of fields){
+  if(field===piston&&autoPiston)continue;
+  if(field.id==='manualPressure'&&!custom)continue;
   const v=field.value.trim().replace(',','.');
+  if(!v&&field.id==='manualPressure')error(field.id,'Введите рабочее давление в МПа.');
   if(!v) continue;
-  if(!/^(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(v)||!Number.isFinite(+v)||+v<=0||+v>1e6)error(field.id,'Проверьте диаметр '+label[field.id]+'. Введите положительное число в мм.');
-  else d[field.id]=+v;
+  if(!/^(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(v)||!Number.isFinite(+v)||+v<=0||+v>1e6)error(field.id,'Проверьте поле «'+field.getAttribute('aria-label')+'». Введите положительное число до 1 000 000.');
+  else d[field.id==='manualPressure'?'working':field.id]=+v;
  }
+ if(autoPiston){
+  const D=d.bore;
+  const inTable=D<=30||(D>=31&&D<=80)||(D>=81&&D<=125)||D>=126;
+  if(inTable){
+   const E=guideRange('G1',D)[0];
+   if(D>2*E)d.piston=round(D-2*E);
+  }
+  piston.value=d.piston?fmt(d.piston):'';
+ }
+ if([...pressure.options].some(o=>+o.value===d.working))pressure.value=d.working;
  if(d.piston>=d.bore)error('piston','Наружный диаметр поршня должен быть меньше внутреннего диаметра гильзы.');
  if(d.rod>=d.bore||d.rod>=d.piston)error('rod','Шток должен быть тоньше поршня и проходить в гильзу.');
  if(d.tail>=d.rod||d.tail>=d.piston||d.tail>=d.bore)error('tail','Для этой схемы хвостовик должен быть тоньше штока и поршня.');
@@ -80,7 +133,7 @@ const plain={2.2:[.30,.20,.15],3.2:[.35,.25,.20],4.2:[.40,.30,.25,.20],6.3:[.50,
 const protectedGap={3.2:[.50,.40,.35,.20],4.2:[.60,.50,.45,.40,.20],6.3:[.75,.65,.55,.50,.30],8.1:[.90,.80,.70,.60,.40]};
 function gapRange(k,r){
  const [,D,,B,,,extra]=r;
- const col=$('#pressure').selectedIndex;
+ const col=pressure.selectedIndex;
  if(k==='PBM')return [0,col>3?0:D<70?.75:D<100?.85:D<130?1:D<180?1.25:1.5];
  if(k==='P1')return [0,E1[B][col]];
  if(k.startsWith('P')){
@@ -88,17 +141,19 @@ function gapRange(k,r){
   const max=extra?protectedGap[B][index]:plain[B][index];
   return [0,max||0];
  }
- if(['G1','G4','G4L'].includes(k)){
-  const v=dims.bore||D,i=v<=30?0:v<=80?1:v<=125?2:v<=250?3:4;
-  return [(k==='G4'?[.1,.15,.2,.25,.3]:[.2,.25,.3,.35,.4])[i],(k==='G4L'?[.35,.55,.85,1.2,1.8]:[.3,.45,.7,1,1.5])[i]];
- }
+ if(['G1','G4','G4L'].includes(k))return guideRange(k,dims.bore||D);
+}
+// RGC № 10.1, G1, таблица 2 на стр. 51 PDF. Зазоры радиальные.
+function guideRange(k,v){
+ const i=v<=30?0:v<=80?1:v<=125?2:v<=250?3:4;
+ return [(k==='G4'?[.1,.15,.2,.25,.3]:[.2,.25,.3,.35,.4])[i],(k==='G4L'?[.35,.55,.85,1.2,1.8]:[.3,.45,.7,1,1.5])[i]];
 }
 const universal=k=>k==='G4'||k==='G4L';
 const ref=k=>['O','G5','G4','G4L'].includes(k);
 function filter(k,part){
  if(invalid)return [];
  let diameter=dims[part.key], piston=part.key==='bore';
- if(k==='G5')return diameter>650?[]:[[k,null,null,null,96]];
+ if(k==='G5')return diameter>650?[]:db.G5;
  return db[k].filter(row=>{
   const [,D,seat]=row;
   if(k==='O'){
@@ -122,10 +177,19 @@ function filter(k,part){
   return true;
  });
 }
+function cylinderName(){
+ const rule=cylinderRule(),sizes=[dims.bore,dims.rod,dims.stroke];
+ if(!rule||!sizes.every(Number.isInteger)||dims.rod>=dims.bore)return {};
+ const numbers=rule.fields.filter(f=>f.type==='number');
+ const model=modelDescription(rule,Object.fromEntries(numbers.map((f,i)=>[f.key,String(sizes[i])])));
+ return model.problem?{}:{designation:drawingDesignation(model.code),title:model.title};
+}
 function render(){
  dims=read();
- $('.pressure').hidden=invalid||!dims.piston;
- if($('.pressure').hidden)$('#pressure').selectedIndex=0;
+ $('#autoPiston').setAttribute('aria-pressed',autoPiston);
+ const different=!!dims.working&&dims.working!==+pressure.value;
+ $('.pressure').hidden=invalid||!(different||(!dims.working&&dims.piston));
+ $('#pressureNote').hidden=invalid||!different;
  matched=parts.map(part=>part.codes.map(k=>({k,rows:filter(k,part)})).filter(a=>a.rows.length));
  // Do not suggest a protective ring on its own in place of a piston seal.
  if(dims.piston){
@@ -137,7 +201,9 @@ function render(){
  }
  const count=new Set(matched.flat().map(a=>a.k)).size;
  const all=new Set(parts.flatMap(p=>p.codes)).size;
- $('#status').textContent=invalid?'Проверьте размеры':(Object.keys(dims).length?'Профили '+count+' из '+all:'Все профили ('+all+')')+(dims.gap!=null?' · Радиальный зазор '+fmt(dims.gap)+' мм':'');
+ const gap=dims.gap!=null?' · Радиальный зазор '+fmt(dims.gap)+' мм'+(autoPiston?' (мин. G1)':''):
+  autoPiston&&dims.bore?' · Нет расчёта G1, задайте Ø поршня вручную':'';
+ $('#status').textContent=invalid?'Проверьте ввод':(Object.keys(label).some(key=>dims[key])?'В выборке '+count+' из '+all+' профилей':'Все профили ('+all+')')+gap;
  for(const part of parts){
   const {i,title,key,codes}=part,items=matched[i];
   const el=$('#group'+i);
@@ -145,18 +211,25 @@ function render(){
   const tag=dims[key]?'Ø'+fmt(dims[key]):'';
   const single=codes.length===1;
   el.innerHTML='<h3>'+title+'<small>'+tag+'</small></h3>'+
-   (items.length?'<div class="profiles '+(single?'desc':'')+'" style="--cols:'+Math.min(4,codes.length)+'">'+
-   items.map(({k,rows})=>'<button class="item" data-code="'+k+'" data-part="'+i+'" title="'+k+' · '+(ref(k)?'Сечения и канавки':'Типоразмеров '+rows.length)+'">'+icon(k)+k+(single?'<span>'+(k==='O'?(dims.tail?'Рассчитать Ø канавки':'Кольцо круглого сечения'):'С направляющими кольцами')+'</span>':'')+'</button>').join('')+'</div>':
-    '<div class="empty">'+(invalid?'Проверьте ввод':'Нет совпадений по размерам')+'</div>');
+   '<div class="profiles '+(single?'desc':'')+'" style="--cols:'+Math.min(4,codes.length)+'">'+
+   codes.map(k=>{
+    const n=selection(k,part).length;
+    const hint=!n?'Вне выборки':ref(k)?'Сечения и канавки':'Типоразмеров '+n;
+    return '<button class="item '+(n&&highlightSizes(k,part)?'fits':'')+'" data-code="'+k+'" data-part="'+i+'" title="'+k+' · '+hint+'">'+icon(k)+k+(single?'<span>'+(k==='O'?(dims.tail?'Рассчитать Ø канавки':'Кольцо круглого сечения'):'С направляющими кольцами')+'</span>':'')+'</button>';
+   }).join('')+'</div>';
  }
+ renderKit();
  if(listMode)renderList();
  else {$('#results').replaceChildren();draw()}
 }
+const selection=(k,p)=>matched[p.i].find(a=>a.k===k)?.rows||[];
+const highlightSizes=(k,p)=>!ref(k)&&(dims[p.key]!=null||(p.key==='bore'&&dims.piston!=null));
 function renderList(){
- $('#results').innerHTML=invalid?'Исправьте размеры в полях выше.':parts.map(({i,title,key})=>'<h3>'+title+'</h3>'+(matched[i].length?'<div class="scroll"><table><tbody>'+matched[i].map(({k,rows})=>{
- let summary=ref(k)?(k==='G5'?'Под заказ':'Сечения и канавки'):dims[key]?rows.map(r=>r[0]+(r[5]?' *':'')).join(', '):'Типоразмеров в выборке — '+rows.length;
+ $('#results').innerHTML=parts.map(p=>'<h3>'+p.title+'</h3><div class="scroll"><table><tbody>'+p.codes.map(k=>{
+ const {i,key}=p,rows=selection(k,p);
+ let summary=!rows.length?'Вне выборки · выбрать вручную':ref(k)?(k==='G5'?'Под заказ':'Сечения и канавки'):dims[key]?rows.map(r=>r[0]+(r[5]?' *':'')).join(', '):'Типоразмеров в выборке — '+rows.length;
  return '<tr><td><button class="link" data-code="'+k+'" data-part="'+i+'">'+icon(k)+k+'</button></td><td style="width:76%;white-space:normal">'+summary+'</td></tr>';
- }).join('')+'</tbody></table></div>':'<p class="fine">Нет совпадений по размерам</p>')).join('')+'<p class="fine">* Изделие на стадии освоения по данным каталога. Наличие уточните у изготовителя.</p>';
+ }).join('')+'</tbody></table></div>').join('')+'<p class="fine">* Изделие на стадии освоения по данным каталога. Наличие уточните у изготовителя.</p>';
 }
 function draw(){
  if(listMode)return;
@@ -191,13 +264,19 @@ for(const part of parts){
  for(const ev of ['mouseenter','mouseleave','focusin','focusout'])node.addEventListener(ev,()=>highlight(part.i,ev==='mouseenter'||ev==='focusin'));
 }
 for(const f of fields){
- f.oninput=render;
+ if(!label[f.id])continue;
  f.onfocus=()=>$('#dim-'+f.id).classList.add('on');
  f.onblur=()=>$('#dim-'+f.id).classList.remove('on');
 }
 $('form').onsubmit=e=>e.preventDefault();
-$('form').onreset=e=>{e.preventDefault();fields.forEach(f=>f.value='');render()};
-$('#pressure').onchange=render;
+$('form').oninput=e=>{
+ if(e.target===piston)autoPiston=false;
+ render();save();
+};
+$('#autoPiston').onclick=()=>{autoPiston=true;render();save()};
+$('form').onreset=e=>{e.preventDefault();controls.forEach(f=>f.value='');pressure.selectedIndex=0;autoPiston=true;render();save()};
+pressure.onchange=()=>{render();save()};
+$('#toKit').onclick=()=>{$('#kit').scrollIntoView({block:'start'});$('#kitTitle').focus({preventScroll:true})};
 for(const mode of ['list','scheme'])$('#'+mode).onclick=()=>{
  listMode=mode==='list';$('#scheme').setAttribute('aria-pressed',!listMode);$('#list').setAttribute('aria-pressed',listMode);
  $('.scene').hidden=listMode;$('#results').hidden=!listMode;render();
@@ -209,50 +288,24 @@ $('#leaders').onclick=e=>{
  const i=e.target.dataset.location;
  if(i==null)return;
  const el=$('#group'+i);
- if(matched[i].length===1)el.querySelector('button').click();
+ if(matched[i].length===1)el.querySelector('[data-code="'+matched[i][0].k+'"]').click();
  else (el.querySelector('button')||el).focus();
 };
-render();
-const info={
- P1:'PA6 с углеволокном и NBR X6. От −50 до +110 °C. До 60 МПа.',
- P2:'TPE G7248, NBR X6. От −50 до +110 °C. До 40 / 50 МПа в исполнении 1 / 2.',
- P4:'Наполненный PTFE. С NBR от −50 до +110 °C, с FKM от −10 до +200 / +150 °C. До 40 / 50 МПа в исполнении 1 / 2.',
- P6:'TPE G4774 от −50 °C, TPU Cold от −40 °C или TPU Standart от −30 °C. Верхний предел +110 °C. До 32 / 40 МПа в исполнении 1 / 2.',
- PBM:'Комплект из NBR, TPE и POM. От −55 до +110 °C. До 40 МПа.',
- UR:'TPE или TPU с эспандером NBR. От −50, −40 или −30 до +110 °C по материалу. До 40 МПа.',
- 'UR/P':'Манжета с защитным кольцом. TPE или TPU, NBR и PA6. От −50, −40 или −30 до +110 °C по материалу. До 70 МПа.',
- RG1:'Морозостойкий полиуретан TPU Cold. От −40 до +110 °C. До 40 МПа.',
- R2:'PTFE или TPE с поджимным кольцом. С NBR от −50 до +110 °C, с FKM от −10 до +200 / +150 °C. До 40 / 50 МПа в исполнении 1 / 2.',
- RB:'Буферное уплотнение из TPU Cold с защитным кольцом из PA6. От −40 до +110 °C. До 50 МПа.',
- G1:'Полиамид с углеволокном. От −55 до +150 °C. Классы точности S (стандартный) и T (высокий).',
- G4:'Наполненный PTFE. От −200 до +200 °C. Кольцо до Ø615 мм. Вариант из ленты обозначается G41.',
- G4L:'Армированная фенолформальдегидная смола. От −60 до +130 °C. Кольцо до Ø400 мм. Вариант из ленты обозначается G41L.',
- WR:'Грязесъёмник одностороннего действия. TPE или TPU. Верхняя рабочая температура +110 °C, нижняя зависит от материала.',
- W50:'PTFE с поджимным кольцом NBR или FKM. В режиме грязесъёмника до 10 / 20 МПа в исполнении 1 / 2.',
- W52:'Полиамид с углеволокном и поджимное кольцо NBR. От −50 до +110 °C.',
- O:'Кольцо круглого сечения. NBR от −50 до +120 °C, FKM от −25 до +200 °C, VMQ от −60 до +200 °C.',
- G5:'Защитное кольцо. PA6, PTFE или TPE. Размеры задаются по посадочному месту. Диаметр до 650 мм, толщина от 0,5 мм.',
- GP5:'Защитное кольцо для наружного диаметра. PA6, PTFE или TPE. Исполнение 2 предназначено для совместимых уплотнений поршня.',
- GR5:'Защитное кольцо для внутреннего диаметра. PA6, PTFE или TPE. Исполнение 2 предназначено для R2, R4 и W50.'
-};
-for(const [a,b] of Object.entries({P20:'P2',P40:'P4',P60:'P6',RG17:'RG1',R4:'R2',G2:'G1',WRS:'WR'}))info[a]=info[b];
 function show(title,html){
  $('#modalTitle').textContent=title;
  $('#content').innerHTML=html;
  $('dialog').showModal();$('dialog').scrollTop=0;
 }
 const pageLink=(n,caption='PDF · '+n)=>'<button data-page="'+n+'" class="link">'+caption+'</button>';
-function detail(k,p){
- const selection=matched[p.i].find(r=>r.k===k).rows;
- const rows=db[k]||selection;
- const selected=new Set(selection);
+function sizeTable(k,p,rows){
  const d=dims[p.key],bore=p.key==='bore',guard=k==='GP5'||k==='GR5',wipe=['WR','WRS','W50'].includes(k),guide=k==='G1'||k==='G2';
- // Для O и универсальных направляющих диаметр определяет посадку, но не сечение.
- const highlight=!ref(k)&&(d!=null||(bore&&dims.piston!=null));
- const narrowed=selection.length<rows.length;
  let title='Типоразмеры',note='',head=['Индекс',bore?'Гильза D':'Шток d',bore?'Канавка d':'Канавка D',guard?'b':'B'],extra='';
  let data=rows.map(([index,v,seat,b,n,star,ext])=>[index+(star?' *':''),v,seat,b]);
- if(k==='O'){
+ if(k==='G5'){
+  title='По посадочному месту';
+  head=['Профиль','Размеры'];
+  data=[[k,'По чертежу заказчика']];
+ }else if(k==='O'){
   title='Статическая посадка';
   head=['Сечение кольца','Глубина H','Ширина B'];
   if(d)head.push('Ø канавки ≈');
@@ -264,11 +317,11 @@ function detail(k,p){
   if(d)head.push('Ø канавки');
   data=rows.map(([,v,s,b])=>[s,b,...(d?[round(d+(bore?-2:2)*s)]:[])]);
   note='Сечения по таблице 3. Диаметр посадки рассчитывается по формуле '+(bore?'d = D − 2S.':'D = d + 2S.')+' Возможность изготовления уточните у поставщика.';
- }else if(k!=='G5'){
+ }else{
   if(guard){extra='β, °';note='Сверьте исполнение и размеры с основным уплотнением.'}
   if(wipe)extra='D₁';
   if(guide)extra='Класс';
-  if(!guide&&!wipe&&!guard&&rows.some(r=>r[6]!=null))extra='B₁';
+  if(!guide&&!wipe&&!guard&&db[k].some(r=>r[6]!=null))extra='B₁';
   if(extra){head.push(extra);data.forEach((v,i)=>v.push(rows[i][6]??'—'))}
   if(k==='G2')note='В таблице G2 обозначения D и d в заголовке переставлены относительно чертежа. Размер штока взят по первому числу индекса.';
   if(bore&&!guard){
@@ -277,22 +330,120 @@ function detail(k,p){
    note=k==='G1'?'Зазор E по таблице 2 для направляющей.':k==='PBM'?'Максимальный радиальный зазор по таблице 2 для данного диаметра гильзы.':'E max — наибольший табличный зазор при '+$('#pressure').value+' МПа для доступных исполнений. Для конкретного исполнения сверьте таблицу 2.';
   }
  }
- let html='<div class="intro">'+icon(k)+'<div>'+info[k]+'</div></div>';
- if(k!=='G5'){
+ if((k==='O'||universal(k))&&d&&bore)for(const cells of data)if(cells.at(-1)<=0)cells[cells.length-1]='—';
+ return {head,data,title,note};
+}
+function kitRows(){
+ return Array.from(kit.values(),({p,k,row,qty})=>{
+  const {head,data,note}=sizeTable(k,p,[row]);
+  const start=k==='O'||universal(k)?0:1;
+  const sizes=head.slice(start).map((name,i)=>{
+   const value=fmt(data[0][i+start]);
+   if(name==='β, °')return 'β '+value+'°';
+   if(name==='Размеры')return value;
+   return name.replace(', мм','')+' '+value;
+  });
+  if(start===0&&dims[p.key])sizes.unshift('Ø '+label[p.key]+' '+fmt(dims[p.key]));
+  const warning=invalid?'Проверьте ввод':!selection(k,p).includes(row)?'Вне выборки':ref(k)?'Уточнить посадку':'';
+  return {k,title:p.title,index:row[0]+(row[5]?' *':''),sizes,qty,warning,page:row[4],drawing:pages[k],info:info[k],note};
+ });
+}
+let downloading=false;
+function updateTotal(){
+ const qty=Array.from(kit.values()).reduce((sum,item)=>sum+item.qty,0);
+ $('#total').textContent=kit.size?'Позиций — '+kit.size+' · '+qty+' шт. · Размеры в мм':'';
+ $('#toKit').textContent='Комплект ('+kit.size+') ↓';
+ $('#clearKit').disabled=!kit.size;
+ const badQty=!!$('#items input:invalid');
+ $('#kitError').textContent=invalid?'Проверьте параметры гидроцилиндра в начале страницы.':badQty?'Укажите целое количество от 1 до 999 999.':'';
+ $('#kitError').hidden=!kit.size||(!invalid&&!badQty);
+ $('#download').disabled=downloading||!kit.size||invalid||badQty;
+}
+function renderKit(){
+ $('#empty').hidden=!!kit.size;
+ $('#downloadError').hidden=true;
+ $('#items').innerHTML=kitRows().map(({title,index,sizes,qty,warning,k},i)=>
+  '<div class="kitRow" data-pos="'+i+'"><img alt="" src="'+assetURL(tool.products[k])+'">'+
+  '<div><b>'+index+'</b><small>'+title+'</small>'+(warning?'<strong>'+warning+'</strong>':'')+'</div>'+
+  '<div class="measurements">'+sizes.join(' · ')+'</div>'+
+  '<label><input type="number" min="1" max="999999" required value="'+qty+'" aria-label="Количество '+index+'"> шт.</label>'+
+  '<button class="remove" aria-label="Удалить '+index+'">Удалить</button></div>').join('');
+ updateTotal();
+}
+$('#items').oninput=e=>{
+ const input=e.target;
+ if(input.validity.valid){
+  const item=Array.from(kit.values())[input.closest('.kitRow').dataset.pos];
+  item.qty=input.valueAsNumber;save();
+ }
+ updateTotal();
+};
+$('#items').onclick=e=>{
+ const btn=e.target.closest('.remove');
+ if(!btn)return;
+ const pos=+btn.closest('.kitRow').dataset.pos;
+ kit.delete(Array.from(kit.keys())[pos]);
+ renderKit();save();
+ ($$('.remove')[Math.min(pos,kit.size-1)]||$('#kitTitle')).focus();
+};
+$('#clearKit').onclick=()=>{
+ if(!kit.size||!confirm('Удалить все позиции из комплекта? Параметры гидроцилиндра сохранятся.'))return;
+ kit.clear();renderKit();save();$('#kitTitle').focus({preventScroll:true});
+};
+$('#download').onclick=async()=>{
+ const button=$('#download'),error=$('#downloadError');
+ if(button.disabled)return;
+ downloading=true;button.disabled=true;error.hidden=false;error.textContent='Готовим PDF…';
+ try{
+  const {designation='',title}=cylinderName();
+  const name=[designation,title].filter(Boolean).join('   ·   ');
+  const fields=['bore','rod','tail','piston','stroke','working'].filter(id=>dims[id]).map(id=>
+   $('#'+id).getAttribute('aria-label').split(',')[0]+'  '+fmt(dims[id])+(id==='working'?' МПа':' мм'));
+  if(dims.gap!=null)fields.push('Радиальный зазор  '+fmt(dims.gap)+' мм'+(autoPiston?' (мин. G1, табл. 2)':''));
+  const rows=kitRows();
+  if(dims.piston||rows.some(item=>item.sizes.some(s=>s.startsWith('E max'))))fields.push('Табличный зазор E при '+$('#pressure').value+' МПа');
+  const blob=await rgcPDF(tool,name,fields,rows);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=('Комплект RGC '+designation).trim().replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  error.hidden=true;
+ }catch(err){
+  error.textContent='Не удалось создать PDF. Проверьте доступность изображений каталога и повторите попытку.';
+  console.error(err);
+ }finally{downloading=false;updateTotal()}
+};
+function detail(k,p){
+ const rows=db[k],selected=new Set(selection(k,p));
+ const {head,data,title,note}=sizeTable(k,p,rows);
+ const d=dims[p.key],bore=p.key==='bore',highlight=highlightSizes(k,p);
+ const narrowed=selected.size>0&&selected.size<rows.length;
+ let html='<div class="intro"><img src="'+assetURL(tool.products[k])+'" alt="Профиль '+k+'"><div></div></div>';
+  head.splice(1,0,'Комплект');
   head.push('Стр. PDF');
   const size=d?'Ø'+fmt(d)+' мм':bore&&dims.piston?'Поршень Ø'+fmt(dims.piston)+' мм':'';
-  const count=highlight?'Совпадений по размерам — '+selection.length:narrowed?'В выборке — '+selection.length:'';
+  const count=invalid?'Проверьте ввод · доступен ручной выбор':!selected.size?'Нет совпадений · доступен ручной выбор':highlight?'Совпадений по размерам — '+selected.size:narrowed?'В выборке — '+selected.size:'';
   const summary=[size,count].filter(Boolean).join(' · ');
-  html+='<div class="sizesHead"><div><h3>'+title+' · мм</h3>'+(summary?'<small>'+summary+'</small>':'')+'</div>'+
+  html+='<div class="sizesHead"><div><h3>'+title+(k==='G5'?'':' · мм')+'</h3>'+(summary?'<small>'+summary+'</small>':'')+'</div>'+
    (narrowed?'<button id="allSizes" aria-controls="sizes">Все размеры</button>':'')+'</div>'+
    (note?'<p class="fine">'+note+'</p>':'')+
    '<div class="scroll" id="sizes"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody></tbody></table></div>'+
    '<p class="fine" id="starNote" hidden>* Изделие на стадии освоения по данным каталога. Уточните наличие.</p>';
- }
- html+='<h3>Посадочное место</h3><img class="figure" alt="Чертёж RGC для профиля '+k+'" src="'+assetURL(tool.figures[k])+'"><p class="fine">Каталог RGC № 10.1 · '+pageLink(pages[k]-1,'Описание и условия работы ↗')+' · '+pageLink(pages[k],'Чертёж ↗')+'</p><p class="fine">Индекс в таблице может требовать уточнения материала и исполнения для заказа. Проверьте допуски и зазоры по чертежу.</p>';
+ html+='<h3>Посадочное место</h3><p id="purpose" class="fine"></p><img class="figure" alt="Чертёж RGC для профиля '+k+'" src="'+assetURL(tool.figures[k])+'"><p class="fine">Каталог RGC № 10.1 · '+pageLink(pages[k]-1,'Описание и условия работы ↗')+' · '+pageLink(pages[k],'Чертёж ↗')+'</p><p class="fine">Индекс в таблице может требовать уточнения материала и исполнения для заказа. Проверьте допуски и зазоры по чертежу.</p>';
  show(k+' · '+p.title,html);
- if(k==='G5')return;
+ $('.intro div').textContent=info[k].materials+' '+info[k].limits;
+ $('#purpose').textContent=info[k].purpose;
  const toggle=$('#allSizes'),scroll=$('#sizes');
+ scroll.onclick=e=>{
+  const btn=e.target.closest('[data-pick]');
+  if(!btn)return;
+  const row=rows[btn.dataset.pick],id=itemKey(p,k,row);
+  if(kit.has(id))kit.delete(id);
+  else kit.set(id,{p,k,row,qty:1});
+  btn.setAttribute('aria-pressed',kit.has(id));
+  btn.textContent=kit.has(id)?'Выбрано':'Выбрать';
+  renderKit();save();
+ };
  function renderSizes(all){
   let hasStar=false;
   scroll.querySelector('tbody').innerHTML=data.map((cells,i)=>{
@@ -300,7 +451,9 @@ function detail(k,p){
    if(!all&&!included)return '';
    if(row[5])hasStar=true;
    const mark=highlight&&included?' class="match"':'';
-   return '<tr'+mark+'>'+cells.map(cell=>'<td>'+fmt(cell)+'</td>').join('')+
+   const picked=kit.has(itemKey(p,k,row));
+   const pick='<button class="pick" data-pick="'+i+'" aria-pressed="'+picked+'">'+(picked?'Выбрано':'Выбрать')+'</button>';
+   return '<tr'+mark+'><td>'+fmt(cells[0])+'</td><td>'+pick+'</td>'+cells.slice(1).map(cell=>'<td>'+fmt(cell)+'</td>').join('')+
     '<td>'+pageLink(row[4],row[4]+' ↗')+'</td></tr>';
   }).join('');
   $('#starNote').hidden=!hasStar;
@@ -315,7 +468,7 @@ function detail(k,p){
    scroll.scrollTop=top-scroll.querySelector('thead').offsetHeight-8;
   }
  }
- renderSizes(false);
+ renderSizes(true);
 }
 root.addEventListener('click',e=>{
  const action=e.target.closest('button');
@@ -336,13 +489,18 @@ root.addEventListener('click',e=>{
 $('#help').onclick=()=>show('Как подобрать уплотнения',`
 <p>Введите известные диаметры в миллиметрах. Пустое поле оставляет все варианты для этого размера. Кнопка со стрелкой сбрасывает размеры.</p>
 <h3>Гильза и поршень</h3>
-<p>Диаметр гильзы D сравнивается с таблицами RGC. Для поршня укажите фактический наружный диаметр по металлу. Номинальный радиальный зазор равен (D − Ø поршня) / 2.</p>
+<p>Обозначение ЦГ и наименование появляются в PDF, если внутренний Ø гильзы, Ø штока и ход заданы в целых миллиметрах. Для сборки используется номер 0000.0000 СБ.</p>
+<p>В режиме «Авто» наружный Ø поршня равен D − 2E, где D — внутренний Ø гильзы, E — минимальный радиальный зазор G1 по таблице 2 на стр. 51 PDF. Например, при Ø100 мм и E = 0,30 мм получаем Ø99,4 мм. Это предварительный размер. Для проверки конкретного поршня введите его диаметр по металлу. Кнопка «Авто» возвращает расчёт.</p>
 <p>При вводе диаметра поршня выберите давление для проверки зазора. По умолчанию принято 16 МПа. Если диаметр гильзы не задан, для проверки используются диаметры из строк таблицы. Для серий P берётся наибольший зазор по доступным исполнениям. Для PBM и направляющих используются диапазоны по диаметру гильзы. Давление не фильтрует шток и статические соединения. Подбор не учитывает смещение и допуски.</p>
 <h3>Шток и хвостовик</h3>
 <p>По рабочему диаметру штока подбираются манжеты, уплотнения, грязесъёмники и направляющие. Хвостовик — участок внутри поршня. В карточке O можно проверить расчётный диаметр канавки в поршне. Наружные канавки поршня должны оставлять место под хвостовик.</p>
 <h3>Как читать результат</h3>
-<p>Нажмите профиль, чтобы увидеть таблицу и чертёж. Зелёным отмечены совпадения по введённым размерам. Кнопка «Все размеры» открывает таблицу профиля с сохранением подсветки. Для O и универсальных направляющих приведены варианты сечения. G5 изготавливается по размерам посадки. GP5 и GR5 — защитные кольца.</p>
+<p>Все профили доступны для ручного выбора. Зелёным отмечены совпадения по размерам. Для O и универсальных направляющих показаны сечения. G5 изготавливается по размерам посадки. GP5 и GR5 — защитные кольца.</p>
+<h3>Комплект уплотнений</h3>
+<p>Нажмите «Выбрать» рядом с индексом. Повторное нажатие убирает позицию. Внизу страницы укажите количество и скачайте PDF с чертежами. Поля и комплект сохраняются в этом браузере. При изменении диаметров состав сохраняется, а расчётные размеры канавок обновляются.</p>
+<p>Выберите рабочее давление из списка или укажите своё через «Другое…». Для нетабличного давления отдельно выберите столбец проверки зазора. Кнопка «Очистить комплект» удаляет только выбранные позиции после подтверждения.</p>
 <p class="fine">Подбор охватывает выбранные серии RGC № 10.1 для показанного разреза. Две строки с расхождениями в исходных данных исключены (RG1, стр. PDF 33 и G1, стр. PDF 54). Форма профилей на схеме условная. Проверяйте рабочее давление, материал, скорость, температуру и совместимость деталей по каталогу.</p>`);
 $('#close').onclick=()=>$('dialog').close();
 $('dialog').onclick=e=>{if(e.target===$('dialog')&&!e.target.matches(':hover'))$('dialog').close()};
+render();
 });
