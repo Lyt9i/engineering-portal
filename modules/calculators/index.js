@@ -1,7 +1,6 @@
 "use strict";
 
 const D=["Диаметр поршня D, мм",80], d=["Диаметр штока d, мм",50], L=["Ход L, мм",1050], rho=["Плотность ρ, кг/м³",7850];
-const area=(D,d)=>Math.PI*(D*D-d*d)/4;
 const fmt=n=>n.toLocaleString("ru-RU",{maximumSignificantDigits:7});
 const calculatorTypes=new Map();
 let operations=[];
@@ -11,9 +10,31 @@ function prepareCalculators(){
     return {...t,...calculatorTypes.get(t.id)};
   });
 }
-function calculators() {
-  const calc=operations[calcIndex], menu=node("nav",undefined,"chapters");
-  operations.forEach((c,i)=>menu.append(button(c.name,()=>go("calc",i),i===calcIndex)));
+async function calculators() {
+  const calc=operations[calcIndex], menu=node("nav",undefined,"chips");
+  menu.setAttribute("aria-label","Выбор расчёта");
+  operations.forEach((c,i)=>menu.append(button(c.name,()=>{
+    go("calc",i);
+    el("calculators").querySelector("[aria-pressed=true]").focus({preventScroll:true});
+  },i===calcIndex)));
+  if(calc.mount){
+    const host=calc.host||node("article","Загружаем расчёт…");
+    el("calculators").replaceChildren(menu,host);
+    if(calc.host)return;
+    try{
+      const [css,template]=await Promise.all(GuideStore.viewPaths(calc.viewDir).map(resourceText));
+      if(!host.isConnected)return;
+      host.replaceChildren();
+      const root=host.attachShadow({mode:"open"});
+      root.innerHTML=template;
+      root.prepend(node("style",css));
+      calc.mount(root);
+      calc.host=host;
+    }catch(error){
+      host.replaceWith(node("p","Не удалось загрузить расчёт. "+error.message,"warning"),button("Повторить",calculators));
+    }
+    return;
+  }
   const main=node("article"), box=node("div",undefined,"controls"), answer=node("div",undefined,"calc-answer");
   answer.setAttribute("aria-live","polite");
   main.append(node("h2",calc.name),box);
@@ -37,7 +58,6 @@ function calculators() {
   }
   box.append(answer);
   if(calc.formula) box.append(node("code",calc.formula,"formula"));
-  if(calc.cylinder) box.append(node("p","Площадь A при выдвижении равна πD²/4, при втягивании — π(D² − d²)/4. Расчёт для одностороннего штока без потерь и противодавления."));
   if(calc.id==="tube-weight") box.append(node("p","Теоретическая масса прямоугольной трубы без учёта радиусов углов и сварного шва."));
   function compute() {
     const values=inputs.map(i=>Number(i.value.trim().replace(",",".")));
@@ -46,19 +66,11 @@ function calculators() {
     if(values.some((n,i)=>!inputs[i].value.trim()||!Number.isFinite(n)||(calc.compute&&n<=0))) {
       answer.textContent=calc.compute?"Введите положительные числа во все поля.":"Введите число.";return;
     }
-    if(calc.cylinder && b>=a){answer.textContent="Диаметр штока должен быть меньше диаметра поршня.";return;}
-    if(calc.id==="pump-flow" && c>100){answer.textContent="КПД не может превышать 100 %.";return;}
     if(calc.id==="tube-weight" && 2*c>=Math.min(a,b)){answer.textContent="Двойная толщина стенки должна быть меньше обеих сторон.";return;}
     function result(label,value,unit) {
       answer.append(node("span",label),node("strong",Number.isFinite(value)?fmt(value)+" "+unit:"Значение вне диапазона"));
     }
-    if(calc.cylinder) {
-      for(const [label,rod] of [["Выдвижение",0],["Втягивание",b]]) {
-        const n=calc.compute(values,area(a,rod));
-        result(label,n,calc.unit);
-        if(calc.id==="hydraulic-force") answer.append(node("span","≈ "+fmt(n/9.80665)+" тс"));
-      }
-    } else if(calc.compute) result("Результат",calc.compute(values),calc.unit);
+    if(calc.compute) result("Результат",calc.compute(values),calc.unit);
     else {
       const u=measures[groupSelect.value];
       result(fmt(a)+" "+from.value+" × "+fmt(u[from.value]/u[to.value]),a*u[from.value]/u[to.value],to.value);

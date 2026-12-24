@@ -1,34 +1,12 @@
 [
   {
-    "id": "hydraulic-force",
+    "id": "hydrocylinder",
     "kind": "calculator",
     "category": "Расчёты",
-    "name": "Усилие гидроцилиндра",
-    "module": "modules/calculators/hydraulic-force.js",
-    "enabled": true
-  },
-  {
-    "id": "cylinder-speed",
-    "kind": "calculator",
-    "category": "Расчёты",
-    "name": "Скорость штока",
-    "module": "modules/calculators/cylinder-speed.js",
-    "enabled": true
-  },
-  {
-    "id": "oil-volume",
-    "kind": "calculator",
-    "category": "Расчёты",
-    "name": "Объём масла",
-    "module": "modules/calculators/oil-volume.js",
-    "enabled": true
-  },
-  {
-    "id": "pump-flow",
-    "kind": "calculator",
-    "category": "Расчёты",
-    "name": "Подача насоса",
-    "module": "modules/calculators/pump-flow.js",
+    "name": "Гидроцилиндр",
+    "module": "modules/calculators/hydrocylinder/index.js",
+    "viewDir": "modules/calculators/hydrocylinder/",
+    "keywords": ["усилие гидроцилиндра", "скорость штока", "объём масла", "подача насоса", "гидростанция"],
     "enabled": true
   },
   {

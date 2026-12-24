@@ -36,11 +36,49 @@ const ctx=vm.createContext({});
 const calc="modules/calculators/index.js";
 vm.runInContext(read(calc),ctx);
 for(const p of toolScripts.filter(p=>p.startsWith("modules/calculators/")))vm.runInContext(read(p),ctx);
-for(const [id,n] of Object.entries({"hydraulic-force":80.42477,"cylinder-speed":132.6291,"oil-volume":5.277876,"pump-flow":45.6,"sheet-weight":78.5,"tube-weight":26.5644})){
+for(const [id,n] of Object.entries({"sheet-weight":78.5,"tube-weight":26.5644})){
   if(!catalog.find(t=>t.id===id)?.enabled)continue;
   const c=vm.runInContext("calculatorTypes.get("+JSON.stringify(id)+")",ctx);
   const a=c.fields.map(f=>f[1]);
-  assert(Math.abs(c.compute(a,Math.PI*a[0]**2/4)-n)<.001,id);
+  assert(Math.abs(c.compute(a)-n)<.001,id);
+}
+const cylinder=catalog.find(t=>t.id==="hydrocylinder");
+const withoutCylinder=catalog.map(t=>t===cylinder?{...t,enabled:false}:t);
+assert(!store.scripts(withoutCylinder).includes(cylinder.module));
+for(const file of store.viewPaths(cylinder.viewDir)){
+  assert(!store.extraPaths(withoutCylinder).includes(file));
+  assert.equal(store.extraPaths(catalog).includes(file),cylinder.enabled);
+}
+if(cylinder.enabled){
+  const solve=vm.runInContext('calculatorTypes.get("hydrocylinder").solve',ctx);
+  function check(inputs,expected){
+    const {message,values}=solve(inputs);
+    assert.equal(message,undefined,JSON.stringify(inputs)+" "+message);
+    for(const [key,n] of Object.entries(expected)){
+      assert.ok(Math.abs(values[key]-n)<1e-5,key+" = "+values[key]+", expected "+n);
+    }
+    return values;
+  }
+  const sample={D:80,d:50,L:1050,p:16,Q:40};
+  const x=check(sample,{F:80.424772,G:49.008845,V:5.277876,U:3.216205,v:132.629119,u:217.647785,T:12.741122,H:10.666667,a:24.375,o:65.641026});
+  assert.equal(check({D:80,p:16},{F:x.F}).G,undefined);
+  check({F:20*9.80665,p:16},{D:124.931054});
+  check({D:80,p:16,G:x.G},{d:50});
+  check({D:80,F:x.F},{p:16});
+  check({D:80,L:1050,t:x.t},{Q:40});
+  check({v:x.v,t:x.t},{L:1050});
+  check({n:1500,e:95,Q:45.6},{q:32});
+  check({q:32,n:1500,e:95},{Q:45.6});
+  check({q:32,n:1500,Q:45.6,p:16,h:90},{e:95,N:13.511111});
+  check({F:100,v:100},{H:10});
+  const losses=check({...sample,b:1,m:90},{F:69.625547,G:39.584067});
+  check({d:50,p:16,b:1,m:90,F:losses.F},{D:80});
+  for(const bad of [{D:50,d:50},{p:-1},{L:NaN},{e:110},{h:97,e:89},{D:80,d:75,b:5,p:16}]){
+    assert.ok(solve(bad).message,JSON.stringify(bad));
+  }
+  const conflict=solve({...sample,F:20});
+  assert.ok(conflict.conflict && conflict.keys.includes("D") && conflict.keys.includes("F"));
+  assert.equal(conflict.values.F,20);
 }
 const rows=JSON.parse(read("modules/components/retaining-rings/gost-13942-86/data.json"));
 assert.equal(rows.length,81);

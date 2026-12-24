@@ -1,0 +1,121 @@
+<div class="intro">
+  <p>Введите известные параметры. Остальные рассчитаются автоматически.</p>
+  <div class="actions">
+    <button title="Как пользоваться" id="help" class="plain" aria-label="Как пользоваться"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.5M12 17h.01"/></svg><span>Как пользоваться</span></button>
+    <button id="example"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7.4M3 5v6h6M12 7v5l3 2"/></svg>Пример</button>
+    <button id="clear"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7"/></svg>Очистить</button>
+  </div>
+</div>
+<div id="warning" role="alert" hidden></div>
+<div class="workspace">
+  <section class="card settings">
+    <div class="section">
+      <h2><svg class="icon" viewBox="0 0 24 24"><path d="m2 16 14-14 6 6-14 14zM6 12l3 3m0-6 2 2m1-5 3 3"/></svg>Геометрия</h2>
+      <div id="geo"></div>
+    </div>
+    <div class="section">
+      <h2><svg class="icon" viewBox="0 0 24 24"><path d="M3 18a10 10 0 1 1 18 0H3ZM12 14l5-6M5 12h1m0-4 1 1m5-4v1m6 6h1"/><circle cx="12" cy="14" r="1.2"/></svg>Гидросистема</h2>
+      <div id="hydro"></div>
+    </div>
+    <details id="extras">
+      <summary><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Насос и потери<span id="custom"></span></summary>
+      <div id="pump"></div>
+      <p>Без данных о потерях КПД принимаются равными 100 %, противодавление — нулю. Если задан только объёмный КПД насоса, общий принимается равным ему.</p>
+    </details>
+  </section>
+  <section class="card diagram" id="drawing">
+    <div class="diagram-head"><h2>Схема гидроцилиндра</h2>
+    <button class="plain" id="expand" title="Увеличить схему" aria-label="Увеличить схему"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div>
+    <div class="board">
+      <svg id="cylinder" viewBox="-234 -5 868 690" role="img" aria-label="Гидроцилиндр с односторонним штоком в разрезе. Размеры условные.">
+      <defs>
+ <linearGradient id="steel"><stop stop-color="#7cbbd6"/><stop offset=".23" stop-color="#bde6f4"/><stop offset=".44" stop-color="#e4f7fc"/><stop offset=".77" stop-color="#a1d5e9"/><stop offset="1" stop-color="#73b3d2"/></linearGradient>
+ <linearGradient id="sky" x2="0.4" y2="1"><stop stop-color="#c5eafb"/><stop offset="1" stop-color="#81bfdf"/></linearGradient>
+ <pattern id="metal" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#b9e2f5"/><path d="M-1 1L1 -1M0 7 7 0M6 8 8 6" stroke="#77b5d1" stroke-width=".8"/></pattern>
+ <pattern id="cut" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><rect width="7" height="7" fill="#95cde8"/><path d="M-1 1L1 -1M0 7 7 0M6 8 8 6" stroke="#5699be" stroke-width=".8"/></pattern>
+ <pattern id="thread" width="46" height="5" patternUnits="userSpaceOnUse"><rect width="46" height="5" fill="#94cddd"/><path d="M0 0h46" stroke="#37637c" stroke-width="2"/></pattern>
+ <g id="half">
+<path fill="url(#metal)" d="M91 240h21v334l5 5h83v51h-99l-10-10Z"/>
+<path fill="url(#cut)" d="M91 240V133l10-10h59v6h6v8h-12v14h12v17h-19v24h19v10h-16v16h16v13h-11v26h11v18h-50l-4-4v-9h13v-13h-13v-9Z"/>
+<path fill="url(#metal)" d="M118 360h48v6h12v14h-12v14h12v81h-58l-5-5v-12h11v-14h-11v-10h22v-33h-22v-11h11v-15h-11v-12Z"/>
+<path fill="#f3fbff" d="M166 168v24h-19v-24zm0 34v16h-16v-16zm0 29v26h-11v-26zm-54 18h13v13h-13zm0 152h25v33h-25zm66-21h-12v14h12Z"/>
+<g fill="#098def" stroke="#0f4064" stroke-width="1.5">
+ <path d="M166 126v25h-12v-14h5v-6Z"/>
+ <path d="M148 169h17l1 22-4-1-5-14-5 15h-5Z"/>
+ <path d="M165 202v16h-7l-2-4v-12Z"/><circle fill="#183749" cx="153.5" cy="208" r="4.3"/>
+ <rect fill="#284655" x="155" y="231" width="11" height="26" rx="1"/>
+ <circle cx="118.5" cy="255.5" r="6"/>
+ <circle cx="172" cy="387" r="6"/>
+ <path fill="#284655" d="M112 375h14v15h-14zm0 69h14v14h-14z"/>
+ <path d="M112 402h12v31h-12l2-8-2-7 2-8Z"/><rect x="124" y="405" width="13" height="25" rx="2" fill="#203849"/>
+</g>
+ </g>
+</defs>
+<g stroke="#193f55" stroke-width="1.9" stroke-linejoin="round" fill="url(#steel)">
+ <path d="M166 103 154 66a48 48 0 1 1 92 0l-12 37Z" fill="url(#sky)"/>
+ <circle cx="200" cy="54" r="29" fill="url(#steel)"/><circle cx="200" cy="54" r="24" fill="var(--surface)"/>
+ <rect x="111" y="237" width="178" height="343" fill="#f5fbff" stroke="none"/>
+ <path d="M166 103h68v263h-12v164l-5 5h-34l-5-5V366h-12Z"/>
+ <path fill="url(#thread)" d="M178 474h44v55l-5 5h-34l-5-5Z"/>
+ <use href="#half"/><use href="#half" transform="translate(400,0) scale(-1,1)"/>
+ <path d="M200 580v49" stroke="#b9e2f5" stroke-width="3"/>
+ <path d="M134 580v23l5 5h122l5-5v-23" fill="var(--surface)"/>
+ <path d="M134 578v4m132-4v4" stroke="var(--surface)" stroke-width="3"/>
+ <rect x="150" y="475" width="100" height="8" rx="1" fill="#6ba6c8"/>
+ <path d="M156 489l9-6h70l9 6v26l-9 5h-70l-9-5Z"/>
+ <path d="M176 487q24-8 48 0v29q-24 8-48 0Z" fill="url(#sky)"/>
+ <path d="M156 490q10-10 20-3m48 0q11-7 20 3m-88 25q10 8 20 1m48 0q10 7 20-1" fill="none"/>
+ <path d="M94 248h16m-16 5h16m-16 5h16m180-10h16m-16 5h16m-16 5h16" stroke="#517b93" stroke-width="1"/>
+</g>
+<g stroke="#466e86" stroke-width="1" stroke-dasharray="17 4 3 4"><path d="M200 0v640M139 54h122"/></g>
+      <defs>
+      <marker id="inside" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><path fill="#193f55" d="M0 1 10 4 0 7Z"/></marker>
+      <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><path fill="context-stroke" d="M0 1 10 4 0 7Z"/></marker>
+      </defs>
+      <g class="dim" data-link="d R">
+        <path d="M166 112v24m68-24v24"/>
+        <path class="double" d="M166 116h68"/><path d="M166 116H-56"/>
+        <text x="-61" y="101" id="label-d"></text>
+      </g>
+      <g class="dim" data-link="D A">
+        <path d="M112 546v33m176-33v33"/>
+        <path class="double" d="M112 561h176"/><path d="M112 561H-56"/>
+        <text x="-61" y="545" id="label-D"></text>
+      </g>
+      <g class="dim" data-link="L">
+        <path d="M289 275h131M289 579h131"/><path class="double" d="M401 275v304"/>
+        <text x="494" y="435" id="label-L"></text>
+      </g>
+      <g class="force up" data-link="F v t V A p Q H W">
+        <path d="M-59 416V275m-11 13 11-14 11 14"/>
+        <text x="-59" y="222">Выдвижение</text><text x="-59" y="257" id="label-F"></text>
+      </g>
+      <g class="force down" data-link="G u s U B p Q H J">
+        <path d="M456 29v111m-11-13 11 14 11-14"/>
+        <text x="456" y="184">Втягивание</text><text x="456" y="219" id="label-G"></text>
+      </g>
+      <g class="dim" data-link="p Q"><path d="M288 596h62l55 50h150"/><text x="487" y="634" id="label-p"></text></g>
+      </svg>
+    </div>
+  </section>
+</div>
+<section class="card results">
+  <div class="result-head"><h2>Рабочие характеристики</h2>
+    <div class="legend"><span>Введено</span><span>Рассчитано</span></div>
+  </div>
+  <div class="compare headings"><span>Параметр</span><b class="up">↑ Выдвижение</b><b class="down">↓ Втягивание</b></div>
+  <div id="rows"></div>
+  <p class="hint">Давление и подача одинаковы для обоих направлений. Нажмите <b>ƒx</b> рядом со значением, чтобы увидеть расчёт.</p>
+</section>
+<section class="card totals">
+  <div><h2>Площади и отношения</h2><div id="areas"></div></div>
+  <div><h2>Рабочий цикл</h2><div id="cycle"></div></div>
+</section>
+<div class="foot">
+  <p>Предварительный расчёт для цилиндра с односторонним штоком. Цикл без пауз, скорость постоянная. Схема без масштаба.</p>
+  <button id="copy">Скопировать размеры</button>
+</div>
+<div id="status" role="status"></div>
+
+<dialog aria-labelledby="modal-title"><div class="dialog-head"><h2 id="modal-title"></h2><button class="plain" id="close" aria-label="Закрыть">×</button></div><div id="content"></div></dialog>
+<dialog id="zoom" aria-label="Схема гидроцилиндра"></dialog>

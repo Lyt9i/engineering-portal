@@ -69,7 +69,7 @@ function initSearch() {
     for(const tool of catalog.filter(t=>t.enabled && t.kind==="component")){
       add(tool.name+" · "+tool.standard,"Подбор комплектующих", [tool.category,...tool.keywords],()=>go("components",tool.id));
     }
-    operations.forEach((op,i)=>add(op.name,"Расчёты",op.fields.map(f=>f[0]),()=>go("calc",i)));
+    operations.forEach((op,i)=>add(op.name,"Расчёты",[...op.fields.map(f=>f[0]),...(op.keywords||[])],()=>go("calc",i)));
     if(!matches.childElementCount)matches.append(node("p","Совпадений нет"));
   }
   // При смене раздела браузер может подставить номер чертежа вместо запроса.
@@ -92,7 +92,7 @@ function initSearch() {
   };
   input.onchange=ignoreAutofill;
   document.addEventListener("keydown",event=>{
-    if(el("components").contains(event.target) && (event.composedPath()[0].matches("input,select") || event.target.shadowRoot?.querySelector("dialog[open]")))return;
+    if(event.target.shadowRoot && (event.composedPath()[0].matches("input,select") || event.target.shadowRoot.querySelector("dialog[open]")))return;
     if(event.key==="Escape"){clearSearch();menu(false);}
     if(event.key==="/" && !event.target.matches("input,textarea,select") && !document.querySelector("dialog[open]")){
       event.preventDefault();input.focus();

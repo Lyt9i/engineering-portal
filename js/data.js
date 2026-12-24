@@ -33,17 +33,21 @@ const GuideStore = (() => {
     const text=JSON.stringify(JSON.stringify(obj)).replaceAll("<","\\u003c");
     return "// Создано автоматически. См. tools/sync-local.mjs\nwindow."+name+"=JSON.parse("+text+");\n";
   }
+  function viewPaths(dir) {
+    return [dir+"style.css",dir+"view.html"];
+  }
   function componentPaths(tool) {
     const dir=tool.module.slice(0,tool.module.lastIndexOf("/")+1);
     const view=tool.viewDir || dir;
-    const files=[dir+"data.json",view+"style.css",view+"view.html"];
+    const files=[dir+"data.json",...viewPaths(view)];
     if(tool.scans)files.push("modules/components/common.css","modules/components/scan.html");
     return files;
   }
   function extraPaths(catalog) {
     const names=["data/catalog.json","CHANGELOG.md"];
-    for(const t of catalog.filter(t=>t.enabled && t.kind==="component")){
-      names.push(...componentPaths(t));
+    for(const t of catalog.filter(t=>t.enabled)){
+      if(t.kind==="component")names.push(...componentPaths(t));
+      else if(t.viewDir)names.push(...viewPaths(t.viewDir));
     }
     return [...new Set(names)];
   }
@@ -67,6 +71,6 @@ const GuideStore = (() => {
     }
     return [...files];
   }
-  return {mirrorSource,scripts,paths,read,split,photos,safePhoto,source,mirror,componentPaths,extraPaths,binaryPaths,scanPath};
+  return {mirrorSource,scripts,paths,read,split,photos,safePhoto,source,mirror,viewPaths,componentPaths,extraPaths,binaryPaths,scanPath};
 })();
 if(typeof module!=="undefined") module.exports=GuideStore;
