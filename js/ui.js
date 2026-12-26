@@ -10,6 +10,7 @@ const node = (tag, text, cls) => {
 function button(text, run, pressed) {
   const b = node("button", text);
   b.type = "button";
+  if(/^(Удалить|Убрать)( |$)/u.test(text)) b.classList.add("destructive");
   b.addEventListener("click", run);
   if (pressed !== undefined) b.setAttribute("aria-pressed", String(pressed));
   return b;
@@ -19,6 +20,8 @@ function labeled(parent, name, input) {
   const label=node("label",undefined,"field");label.append(node("span",name),input);parent.append(label);
 }
 const paths = {
+  more:"M5 12h.2M12 12h.2M19 12h.2",
+  download:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
   home:"M3 10 12 3l9 7v11h-7v-7h-4v7H3Z",
   book:"M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15",
   layers:"M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5",

@@ -72,6 +72,6 @@ async function downloadGuide(){
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }catch(error){
     saveStatus.textContent="Не удалось собрать автономный файл. "+error.message;
-  }finally{control.disabled=false;control.textContent="Скачать HTML";}
+  }finally{control.disabled=false;control.replaceChildren(icon("download"),"Скачать HTML");}
 }
 el("export").onclick=downloadGuide;

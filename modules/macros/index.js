@@ -24,6 +24,8 @@ function library() {
     data.macros.unshift({name:"Новый макрос",description:"",usage:"",versions:"",version:"",date:"",url:""});update();
   }));
   box.append(node("p","В SOLIDWORKS откройте «Сервис → Макрос → Выполнить» и выберите файл .swp.","lead"));
+  const anyLinks=data.macros.some(m=>safeLink(m.url));
+  if(!editing && data.macros.length && !anyLinks)box.append(node("p","Файлы макросов пока недоступны для скачивания.","empty"));
   data.macros.forEach((m,i)=>{
     const card=node("article",undefined,"step-card");card.id="macro-"+i;box.append(card);
     if (editing) {
@@ -39,7 +41,7 @@ function library() {
       if(safeLink(m.url)) {
         const download=anchor("Скачать макрос",m.url);download.className="primary";download.download="";
         heading.append(download);
-      } else heading.append(node("span","Ссылка пока не добавлена","empty"));
+      } else if(anyLinks)heading.append(node("span","Файл недоступен","empty"));
       card.append(heading,node("small",[m.version&&"Версия "+m.version,m.date].filter(Boolean).join(" · ")),richText(m.description),richText(m.usage));
       if(m.versions) {
         const versions=node("details");versions.append(node("summary","История версий"),richText(m.versions));card.append(versions);

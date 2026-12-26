@@ -1,13 +1,18 @@
-#section-editor{margin-top:0}
-.chapters hr{border:0;border-top:1px solid var(--line);width:100%;margin:7px 0}
-.pdmgrid{gap:20px}
-.pdmgrid>*{min-width:0}
-.editor{padding:16px}
-.editor label{overflow-wrap:anywhere}
-.blockedit{background:var(--paper)}
-.editor textarea{min-height:100px}
-.editor button{font-size:14px}
-.editor .thumb{width:100px;max-height:85px}
-#admin{font-size:14px;padding:10px 14px;margin:0 0 12px}
-#dirty{color:var(--blue)}
+#admin{font-size:14px;padding:12px 16px;margin:0 0 12px;border-left:4px solid var(--blue)}
+#dirty,#save-state{color:var(--blue)}
+#save-state{font-size:14px;margin:0 0 16px;overflow-wrap:anywhere}
+#save-state:empty{display:none}
 #sizes{color:var(--muted);margin-left:auto}
+.editor{margin:16px 0}
+#section-editor,#topic-editor{margin-top:0}
+.editor h3{margin:0 0 8px}
+.editline{gap:12px}
+:is(.editor,.step-card) .editline{align-items:end}
+:is(.editor,.step-card) :is(input:not([type=checkbox]),textarea,select){width:100%}
+:is(.editor,.step-card) label{display:grid;gap:4px;min-width:0;flex:1 1 144px;font-size:14px}
+:is(.editor,.step-card) textarea{resize:vertical;min-height:100px;font-size:15px}
+.editor .thumb{width:100px;max-height:84px}
+.editor button,.blockedit button{min-height:34px;padding:6px 12px}
+.blockedit{background:var(--raised);border:1px solid var(--line);padding:16px;margin-top:12px;border-radius:8px}
+:is(.editor,.step-card,.tools) button.destructive{color:var(--danger);background:var(--danger-bg);border-color:transparent}
+:is(.editor,.step-card,.tools) button.destructive:hover:not(:disabled){color:var(--danger);border-color:currentColor}

@@ -14,12 +14,21 @@ function initSearch() {
     matches.hidden=!q;
     if(!q) return;
     const terms=q.split(/\s+/);
+    const ranked=[[],[],[],[]];
+    function highlight(tag,label){
+      const item=node(tag);
+      const index=lower(label).indexOf(q);
+      if(index<0)item.textContent=label;
+      else item.append(label.slice(0,index),node("mark",label.slice(index,index+q.length)),label.slice(index+q.length));
+      return item;
+    }
     function add(name,kind,content,action) {
       const text=lower([name,kind,...content].join(" "));
       if (!terms.every(term=>text.includes(term))) return;
       const b=button("",()=>{clearSearch();action();});
-      b.append(node("strong",name),node("span",kind));
-      matches.append(b);
+      b.append(highlight("strong",name),highlight("span",kind));
+      const title=lower(name);
+      ranked[title===q?0:title.startsWith(q)?1:title.includes(q)?2:3].push(b);
     }
     data.equipment.forEach((e,i)=>{
       const fields=e.fields.flatMap(f=>[f.name,f.unit,f.on,f.off,f.code,...(f.options||[]).flatMap(o=>[o.name,o.code])]);
@@ -70,7 +79,8 @@ function initSearch() {
       add(tool.name+" · "+tool.standard,"Подбор комплектующих", [tool.category,...tool.keywords],()=>go("components",tool.id));
     }
     operations.forEach((op,i)=>add(op.name,"Расчёты",[...op.fields.map(f=>f[0]),...(op.keywords||[])],()=>go("calc",i)));
-    if(!matches.childElementCount)matches.append(node("p","Совпадений нет"));
+    matches.append(...ranked.flat());
+    if(!matches.childElementCount)matches.append(node("p","Ничего не найдено. Попробуйте другой запрос."));
   }
   // При смене раздела браузер может подставить номер чертежа вместо запроса.
   // Вне фокуса поле закрыто для автозаполнения. Принимаем только ввод в поиске.
@@ -93,7 +103,11 @@ function initSearch() {
   input.onchange=ignoreAutofill;
   document.addEventListener("keydown",event=>{
     if(event.target.shadowRoot && (event.composedPath()[0].matches("input,select") || event.target.shadowRoot.querySelector("dialog[open]")))return;
-    if(event.key==="Escape"){clearSearch();menu(false);}
+    if(event.key==="Escape" && !document.querySelector("dialog[open]")){
+      if(matches.contains(event.target))input.focus();
+      clearSearch();menu(false);
+    }
+    if(el("rail").classList.contains("open"))return;
     if(event.key==="/" && !event.target.matches("input,textarea,select") && !document.querySelector("dialog[open]")){
       event.preventDefault();input.focus();
     }

@@ -1,10 +1,27 @@
 "use strict";
 
 let page="home", chapter="pdm", sub="", calcIndex=0;
+// На телефоне тот же набор действий доступен в одном выпадающем списке.
+function compactPicker(nav,label){
+  const options=Array.from(nav.querySelectorAll("button[aria-pressed]"));
+  if(options.length<2)return;
+  const select=node("select",undefined,"compact-picker");
+  select.setAttribute("aria-label",label);
+  options.forEach((b,i)=>{
+    const text=b.firstChild.textContent;
+    select.add(new Option(text,String(i),false,b.getAttribute("aria-pressed")==="true"));
+  });
+  select.onchange=()=>{
+    options[select.selectedIndex].click();
+    document.querySelector(".view:not([hidden]) select.compact-picker")?.focus({preventScroll:true});
+  };
+  nav.append(select);
+}
 function tabBars() {
   const eq = el("equipment-tabs"), topics = el("topics");
   eq.replaceChildren(); topics.replaceChildren();
   data.equipment.forEach((e,i) => eq.append(button(e.name || "Без названия", () => {group=i; render();}, group===i)));
+  compactPicker(eq,"Вид оборудования");
   topicButtons();
   if (!editing) return;
   eq.append(button("+ Вид оборудования", () => {
@@ -18,6 +35,9 @@ function menu(show) {
   el("rail").classList.toggle("open",show);
   el("shade").hidden=!show;
   el("menu").setAttribute("aria-expanded",String(show));
+  el("workspace").inert=show;
+  if(show) (el("navigation").querySelector("[aria-current]")||el("brand")).focus();
+  else if(el("rail").contains(document.activeElement)) el("menu").focus();
 }
 function go(target,id,selected) {
   menu(false);
@@ -35,6 +55,7 @@ function go(target,id,selected) {
   }
   if (target==="calc" && id!==undefined) calcIndex=id;
   render();
+  el("top").focus({preventScroll:true});
   window.scrollTo({top:0,behavior:"instant"});
 }
 function refreshNav() {
@@ -88,6 +109,29 @@ function initPortal() {
   resetState(saveStatus.textContent.includes("черновик"));
   document.addEventListener("focusout",()=>{lastInput=null;});
   el("menu").append(icon("menu"));
+  el("more").append(icon("more"));
+  el("export").prepend(icon("download"));
+  function actions(open){
+    el("more").setAttribute("aria-expanded",String(open));
+    el("global-actions").classList.toggle("open",open);
+  }
+  el("jump-result").onclick=()=>{
+    el("model-output").focus({preventScroll:true});
+    el("model-output").scrollIntoView({block:"nearest"});
+  };
+  el("more").onclick=()=>actions(!el("global-actions").classList.contains("open"));
+  document.addEventListener("click",event=>{
+    if(!el("more").contains(event.target)) actions(false);
+  });
+  document.addEventListener("focusin",event=>{
+    if(!event.target.closest("#more,#global-actions"))actions(false);
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape" && el("global-actions").classList.contains("open")){
+      actions(false);el("more").focus();
+    }
+  });
+  matchMedia("(max-width:980px)").addEventListener("change",()=>{menu(false);actions(false);});
   el("menu").onclick=()=>menu(true);
   el("shade").onclick=()=>menu(false);
   el("brand").onclick=()=>go("home");

@@ -14,34 +14,36 @@
 <p id="startup" role="status">Загружаем портал…</p>
 <div id="shell" hidden>
 <aside id="rail">
-<button id="brand" aria-label="На главную"><img src="assets/logo/cuberpress.jpg" alt="Cuberpress"></button>
+<button id="brand" aria-label="На главную"><img src="assets/logo/cuberpress.jpg" alt=""><span>Cuberpress</span></button>
 <nav id="navigation" aria-label="Навигация по порталу"></nav>
 <div id="rail-bottom"><button id="theme"></button><button id="version"></button><div id="updated"></div></div>
 </aside>
 <button id="shade" hidden aria-label="Закрыть меню"></button>
 <div id="workspace">
 <header id="topbar">
-<button class="icon" id="menu" aria-label="Меню"></button>
+<button class="icon" id="menu" aria-label="Меню" aria-controls="rail" aria-expanded="false"></button>
 <form id="finder" role="search" autocomplete="off">
   <input id="query" name="portal-search" type="search" autocomplete="off" readonly placeholder="Поиск по порталу" aria-label="Поиск по порталу">
   <kbd>/</kbd><div id="matches" hidden></div>
 </form>
-<nav class="actions" aria-label="Редактирование"><button id="edit-mode" aria-pressed="false">Редактировать</button><button id="publish" hidden>Сохранить и опубликовать</button><button id="export">Скачать HTML</button><button id="sign-out" hidden>Выйти</button></nav>
+<button id="more" aria-controls="global-actions" aria-expanded="false" aria-label="Действия портала"></button>
+<nav id="global-actions" class="actions" aria-label="Действия портала"><button id="edit-mode" aria-pressed="false">Редактировать</button><button id="publish" hidden>Сохранить и опубликовать</button><button id="export">Скачать HTML</button><button id="sign-out" hidden>Выйти</button></nav>
 </header>
-<main id="top">
+<main id="top" tabindex="-1">
 <div id="admin" class="tools" hidden><button id="undo">Отменить действие</button><button id="trash">Корзина</button><span id="sizes"></span><strong id="dirty"></strong></div>
 <p id="save-state" role="status"></p>
 <section id="home" class="view">
 <h1>Инженерный портал</h1>
 <div id="hero">
-<div class="sample-text"><p id="demo-name">Гидроцилиндр</p><strong id="demo-code"></strong><div id="demo-fields"></div><button id="demo-open">Открыть конструктор</button></div>
-<canvas id="cutaway" width="1120" height="570" aria-label="Гидроцилиндр в разрезе. D — диаметр поршня, d — диаметр штока, L — рабочий ход"></canvas>
+<div class="sample-text"><p id="demo-name">Гидроцилиндр</p><strong id="demo-code"></strong><p id="demo-error" role="status"></p><div id="demo-fields"></div><button id="demo-open">Открыть конструктор</button></div>
+<figure class="blueprint"><canvas id="cutaway" width="1120" height="570" aria-label="Гидроцилиндр в разрезе. D — диаметр поршня, d — диаметр штока, L — рабочий ход"></canvas><figcaption></figcaption></figure>
 </div>
+<h2 class="quick-heading">Быстрый доступ</h2>
 <div class="quick-grid" id="quick"></div>
 </section>
 <section id="naming" class="view" hidden><h1>Обозначения</h1><section id="practice"><nav class="tabs" aria-label="Разделы портала"><button type="button" data-tab="model" aria-pressed="true">Конструктор</button><button data-tab="verify" aria-pressed="false">Проверить имя</button><button type="button" data-tab="tree" aria-pressed="false">Дерево сборок</button><button type="button" data-tab="items" aria-pressed="false">Самостоятельные позиции</button></nav>
 <section id="model"><nav id="equipment-tabs" class="chips" aria-label="Виды оборудования"></nav><div class="editor" id="equipment-editor" hidden=""></div>
-<p id="model-note" class="lead"></p><div class="split"><div class="controls"><div id="model-form"></div><div id="drawing"></div></div><div class="panel" aria-live="polite"><span class="panelTitle">Код модели</span><strong id="result" class="bigcode"></strong><p id="explain"></p><div class="rule"></div><span class="panelTitle">Полное имя файла</span><code id="full"></code><div class="tools" id="copy-tools"></div><p id="copy-status" role="status"></p></div></div>
+<p id="model-note" class="lead"></p><div class="split"><div class="controls"><button id="jump-result" aria-controls="model-output"></button><div id="model-form"></div><div id="drawing"></div></div><div class="panel" id="model-output" tabindex="-1" aria-live="polite"><span class="panelTitle">Код модели</span><strong id="result" class="bigcode"></strong><p id="explain"></p><div class="rule"></div><span class="panelTitle">Полное имя файла</span><code id="full"></code><p id="copy-status" role="status"></p><div class="tools" id="copy-tools"></div><span id="copy-feedback" role="status"></span></div></div>
 <details open=""><summary>Как макрос читает полное имя</summary><p><code>Код Номер Суффикс_Наименование</code></p><p>Между кодом, номером и суффиксом ставят по одному пробелу. Всё до нижнего подчёркивания — обозначение, всё после него — наименование. Вокруг <code>_</code> пробелов нет.</p></details>
 <details open=""><summary>Расшифровка в порядке записи</summary><div id="dictionary"></div></details>
 <details><summary>Что получает имя заказчика</summary><p>Для уникального проекта добавляйте имя заказчика в скобках в конце кода модели. Если в подсборке меняется деталь, пометку получают изменённая подсборка и каждая новая или изменённая деталь. Стандартная деталь сохраняет исходное обозначение.</p><p><code>К40ГППр(Альфа) 0101.0100 СБ_Стойка в сборе</code><br><code>К40ГППр 0101.0102 ДТ_Втулка</code></p></details></section>
@@ -51,7 +53,7 @@
 <div class="tools"><button id="check-name">Проверить</button><button id="check-current">Взять из конструктора</button></div>
 <div role="status" id="verdict"></div></div>
 </section>
-<section id="tree" hidden=""><h2>От пресса до детали</h2><p class="lead">Выберите строку дерева. Справа в карточке появятся данные для штампа.</p><div class="treegrid"><div class="outline" id="outline" aria-label="Дерево пресса К40ГП"></div><div class="panel stamp" aria-live="polite"><span class="panelTitle">Карточка чертежа</span><h3 id="part"></h3><code id="partfile"></code><dl><dt>Уровень</dt><dd id="level"></dd><dt>Входит в</dt><dd id="parent"></dd></dl><p id="pairhint"></p></div></div>
+<section id="tree" hidden=""><h2>От пресса до детали</h2><p class="lead">Выберите строку дерева. В карточке чертежа появятся данные для штампа.</p><div class="treegrid"><div class="outline" id="outline" aria-label="Дерево пресса К40ГП"></div><div class="panel stamp" aria-live="polite"><span class="panelTitle">Карточка чертежа</span><h3 id="part"></h3><code id="partfile"></code><dl><dt>Уровень</dt><dd id="level"></dd><dt>Входит в</dt><dd id="parent"></dd></dl><p id="pairhint"></p></div></div>
 <details open=""><summary>Как образуется номер AABB.CCDD</summary><p>Пары AA, BB, CC и DD идут от старшего уровня к младшему. В первую свободную пару 00 родительского номера вписывают номер позиции от 01 до 99. Пара 00 означает отсутствие уровня. Уровень равен числу ненулевых пар плюс один.</p><p>Чтобы найти родителя, замените последнюю ненулевую пару на 00. Корень имеет уровень 1 и прочерк в графе «Входит в». Сверяйте обе графы штампа с номером.</p></details>
 <details><summary>Пределы нумерации и суффиксы</summary><p>СБ обозначает сборку или подсборку, ДТ — деталь. Деталь не имеет потомков. В пределах одного кода номер выдают один раз и только с одним суффиксом. Освободившиеся номера повторно не используют.</p><p>Под одним родителем — до 99 позиций. Пять уровней вместе с главной сборкой вмещают 1 + 99 + 99² + 99³ + 99⁴ = 97 039 801 обозначение.</p></details></section>
 <section id="items" hidden=""><h2>Самостоятельные сборки и детали</h2><p class="lead">Для изделий без постоянного места в дереве модели ведут отдельный ряд по каждому виду оборудования.</p><div class="split"><div class="controls"><label for="item">Выберите пример</label><select id="item"><option>К1 · Ось ролика</option><option>К2 · Опора роликовая</option><option>К2 · Кронштейн опоры</option><option>О1 · Упор заготовки</option></select><label for="variant">Исполнение</label><select id="variant"><option value="">Базовое</option><option value="-01">-01</option><option value="-02">-02</option></select><p>Для прессов — К1, К2, К3 и далее. Для пил — О1, О2, О3 и далее. Сборки и детали получают номера по очереди, начиная с 1, без ведущих нулей. После 99 идёт 100.</p></div><div class="panel" aria-live="polite"><span class="panelTitle">Полное имя позиции</span><code id="itemfile"></code><p id="itemhint"></p></div></div>

@@ -21,22 +21,22 @@ button.plain:hover{color:var(--green);background:var(--soft)}
 .intro,.result-head,.dialog-head,.foot,.diagram-head{justify-content:space-between;gap:12px}
 .intro{margin-bottom:18px}
 h2,p{margin:0}
-h2{gap:10px;font-size:20px;letter-spacing:-.35px;line-height:1.3;font-weight:650}
-h2 .icon{width:23px;height:23px}
+h2{gap:10px;font-size:18px;line-height:1.3;font-weight:600}
+h2 .icon{width:20px;height:20px}
 p{color:var(--muted)}
 .actions{gap:8px;flex:none;flex-wrap:wrap}
 #example{color:var(--green);border-color:var(--edge)}
 .workspace,.totals{display:grid;grid-template-columns:46% 1fr;gap:20px;align-items:start}
-.card,dialog{background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 3px #152f2705;min-width:0}
-.settings{padding:0 25px}
-.section{padding:21px 0 19px}
+.card,dialog{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0}
+.settings{padding:0 20px}
+.section{padding:20px 0}
 .section+.section,details{border-top:1px solid var(--line)}
 .section h2,.totals h2{margin-bottom:15px}
 .entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,46%);align-items:center;gap:10px}
-.entry+.entry{margin-top:11px}
+.entry+.entry{margin-top:12px}
 .entry label,.compare>label{display:flex;gap:9px;align-items:center;cursor:pointer;font-weight:500}
 .symbol{font:italic 600 18px Cambria,Georgia,serif;color:var(--green);min-width:23px}
-.cell{display:flex;align-items:center;min-width:0;height:43px;border:1px solid var(--edge);border-radius:8px;background:var(--surface)}
+.cell{display:flex;align-items:center;min-width:0;height:44px;border:1px solid var(--edge);border-radius:8px;background:var(--surface)}
 .cell.auto{background:var(--ice);border-color:var(--sky);color:var(--result)}
 .cell:focus-within{border-color:var(--green);box-shadow:0 0 0 3px var(--soft)}
 .cell input{width:0;flex:1;min-width:0;padding:0 2px 0 13px;font-size:17px;font-weight:600;border:0;background:transparent;outline:0;height:100%}
@@ -124,7 +124,7 @@ dialog::backdrop{background:#071d1980}
 }
 @container (max-width:560px){
   .intro p{font-size:14px}
-  .actions button{height:36px}
+  .actions button{height:40px}
   .diagram-head{padding:6px 8px 6px 15px}
   h2{font-size:18px}
   .settings,.totals{padding-inline:13px}
@@ -132,7 +132,7 @@ dialog::backdrop{background:#071d1980}
   .entry label{font-size:13px}
   .symbol{font-size:16px;min-width:17px}
   .cell input{font-size:16px;padding-left:7px}
-  .cell button{width:23px;font-size:14px}
+  .cell button{width:36px;font-size:16px;height:40px}
   .cell select,.unit{font-size:12px;padding:0 0 0 3px;margin-right:3px}
   .compare{padding:9px;gap:6px}
   .hint{padding:12px}
@@ -146,14 +146,14 @@ dialog::backdrop{background:#071d1980}
   #warning{font-size:13px;padding:7px}
 }
 @container (max-width:365px){
-  .compare .cell{height:56px;display:grid;grid-template-columns:1fr 30px;grid-template-rows:30px 22px}
+  .compare .cell{height:56px;display:grid;grid-template-columns:1fr 40px;grid-template-rows:32px 24px}
   .compare .cell input{width:100%;grid-row:1;grid-column:1}
-  .compare .cell button{grid-area:1/2;width:27px}
+  .compare .cell button{grid-area:1/2;width:40px}
   .compare .cell select,.compare .cell .unit{grid-area:2/1/3/3;border:0;padding:0 6px}
   .entry{grid-template-columns:minmax(0,1fr) 146px}
   .entry label{flex-wrap:wrap;gap:2px 6px}
 }
-.dim:not([data-link="L"]) .double{stroke:#193f55;marker-start:url(#inside);marker-end:url(#inside)}
+.dim:not([data-link="L"]) .double{stroke:light-dark(#193f55,#a2d5ee);marker-start:url(#inside);marker-end:url(#inside)}
 @container (min-width:731px){
   .workspace:has(details[open]) .diagram{position:sticky;top:12px;align-self:start;height:clamp(460px,68vh,680px)}
 }

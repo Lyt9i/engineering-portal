@@ -16,20 +16,28 @@ function home() {
   });
   function change() {
     const [a,b,l]=inputs.map(i=>Number(i.value));
-    const valid=inputs.every(i=>i.validity.valid && /^[1-9]\d*$/.test(i.value)) && a>b;
+    const problem=inputs.findIndex(i=>!i.validity.valid || !/^[1-9]\d*$/.test(i.value));
+    const valid=problem<0 && a>b;
     jump.disabled=!valid;
+    inputs.forEach((input,i)=>input.setAttribute("aria-invalid",String(problem<0?i<2 && a<=b:i===problem)));
+    el("demo-error").textContent=valid?"":problem>=0?"Введите целое число больше нуля":"Диаметр штока должен быть меньше диаметра поршня";
+    el("cutaway").hidden=!valid;
+    el("cutaway").nextElementSibling.textContent=valid?"Размеры в мм · Схема без масштаба":"Проверьте размеры гидроцилиндра";
     if(!valid) {
-      el("demo-code").textContent=a<=b?"D > d":"Проверьте размеры";return;
+      el("demo-code").textContent="—";return;
     }
     if(cylinder) inputs.forEach((input,i)=>values[dimensions[i].key]=input.value);
     const code=cylinder?modelDescription(cylinder,values).code:[a,b,l].join(" / ");
     el("demo-code").textContent=code;
+    el("cutaway").setAttribute("aria-label","Диаметр поршня "+a+" мм, штока "+b+" мм, ход "+l+" мм");
     drawCylinder(a,b,l);
   }
-  jump.replaceChildren(cylinder?"Открыть конструктор":"К расчётам",icon("arrow"));
+  jump.replaceChildren(cylinder?"Создать обозначение":"К расчётам",icon("arrow"));
   jump.hidden=!cylinder && !operations.length;
   jump.onclick=()=>cylinder?go("naming","model",data.equipment.indexOf(cylinder)):go("calc",0);
   change();
+  cylinderSize.disconnect();
+  cylinderSize.observe(el("cutaway"));
   const quick=el("quick");quick.replaceChildren();
   function list(title,key,action) {
     const card=node("section",undefined,"quick-card");
@@ -41,7 +49,6 @@ function home() {
     const b=button("",action);b.className="shortcut";
     b.append(node("span",title));
     if(tag)b.append(node("code",tag));
-    else b.append(icon("arrow"));
     card.append(b);
   }
   const names=list("Оборудование","layers",()=>go("naming"));
@@ -53,11 +60,19 @@ function home() {
       .forEach(({t,i})=>shortcut(docs,t.name,()=>go("pdm",first.id,i)));
     if(docs.childElementCount===1)docs.append(node("p","Инструкций пока нет.","empty"));
   }
-  if(!operations.length && !catalog.some(t=>t.kind==="component" && t.enabled))return;
-  const calc=list("Инструменты","calc",()=>go(operations.length?"calc":"components"));
-  for(const tool of catalog.filter(t=>t.kind==="component" && t.enabled)) shortcut(calc,tool.name,()=>go("components",tool.id));
+  const parts=catalog.filter(t=>t.kind==="component" && t.enabled);
+  if(parts.length){
+    const picker=list("Комплектующие","ring",()=>go("components"));
+    for(const tool of parts)shortcut(picker,tool.name,()=>go("components",tool.id));
+  }
+  if(!operations.length)return;
+  const calc=list("Расчёты","calc",()=>go("calc"));
   operations.forEach((op,i)=>shortcut(calc,op.name,()=>go("calc",i)));
 }
+
+const cylinderSize=new ResizeObserver(([entry])=>{
+  if(entry.contentRect.width>0)drawCylinder(...Array.from(el("demo-fields").querySelectorAll("input"),i=>Number(i.value)));
+});
 
 function drawCylinder(D,d,L) {
   const ctx=el("cutaway").getContext("2d");
@@ -112,7 +127,7 @@ function drawCylinder(D,d,L) {
   bevel(465,y,24,rod+11,steel);bevel(480,y,21,49,green);
   eye(510,34);
   ctx.setLineDash([12,4,2,4]);line(2,y,558,y,"#dcffe9a8",.7);ctx.setLineDash([]);
-  ctx.font=el("cutaway").clientWidth<400?"600 18px Consolas, monospace":"500 14px Consolas, monospace";ctx.textAlign="center";ctx.fillStyle="#d2f3e7";
+  ctx.font="600 "+Math.max(14,Math.min(25,Math.round(6800/el("cutaway").clientWidth)))+"px Consolas, monospace";ctx.textAlign="center";ctx.fillStyle="#d2f3e7";
   function measure(x1,x2,top,label,base) {
     line(x1,base,x1,top+Math.sign(top-base)*6,"#85b9a9",.8);
     line(x2,base,x2,top+Math.sign(top-base)*6,"#85b9a9",.8);
@@ -127,7 +142,7 @@ function drawCylinder(D,d,L) {
     const finish=x+dx;
     line(x,start,finish,242);
     line(finish,242,finish+Math.sign(dx)*87,242);
-    ctx.fillText(text,finish+Math.sign(dx)*44,233);
+    ctx.fillText(text,finish+Math.sign(dx)*44,233,116);
     ctx.beginPath();ctx.arc(x,start,3,0,Math.PI*2);ctx.fill();
   }
   leader(178,171,-46,"Ø "+D);

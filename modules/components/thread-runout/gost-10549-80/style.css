@@ -2,9 +2,9 @@
 .controls[data-fields="5"]{grid-template-columns:1.5fr 1fr .85fr 1fr .95fr}
 .controls[data-fields="3"]{grid-template-columns:1.5fr 1fr 1fr}
 .controls>div{min-width:0}
-.controls .spec{grid-column:1/-1;border-top:1px solid #ffffff36;padding-top:11px;height:auto}
+.controls .spec{grid-column:1/-1;border-top:1px solid var(--line);padding-top:11px;height:auto}
 .spec strong{font-size:16px;font-weight:550;line-height:1.5}
-.step input{font-size:18px;background:white;color:#172822}
+.step input{font-size:18px}
 .step input::placeholder{font-size:14px;font-weight:400}
 .step span{margin-right:0}
 .board{grid-template-columns:minmax(0,1.15fr) minmax(410px,1fr);gap:16px}
@@ -12,9 +12,9 @@
 .bar,.title .row{flex-wrap:wrap;gap:6px}
 .bar{padding:10px 16px}
 .tabs button{min-height:44px;font-size:15px}
-.sheet{background-color:#fbfefd;background-image:linear-gradient(#e9efed 1px,transparent 1px),linear-gradient(90deg,#e9efed 1px,transparent 1px);background-size:22px 22px}
+.sheet{background-color:var(--drawing-paper);background-image:linear-gradient(var(--drawing-grid) 1px,transparent 1px),linear-gradient(90deg,var(--drawing-grid) 1px,transparent 1px);background-size:22px 22px}
 .sheet svg{display:block;width:100%;margin:auto;max-height:300px}
-.sheet text{font:600 18px 'Segoe UI',sans-serif;fill:#116249;paint-order:stroke;stroke:#fbfefd;stroke-width:5px;stroke-linejoin:round;text-anchor:middle}
+.sheet text{font:600 18px 'Segoe UI',sans-serif;fill:#116249;paint-order:stroke;stroke:var(--drawing-paper);stroke-width:5px;stroke-linejoin:round;text-anchor:middle}
 .sheet p{color:#172822;text-align:center;padding:35px 20px}
 .outline,.thin,.guide{stroke:#203a34;stroke-width:2.2;stroke-linejoin:round}
 path.outline,.guide,.thin{fill:none}

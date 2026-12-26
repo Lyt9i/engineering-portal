@@ -80,9 +80,13 @@ function renderModel() {
     let {code,title,problem}=modelDescription(e,state);
     const customer=client.value.trim();
     if (/[()_\\/:*?"<>|]/.test(customer)) problem="Проверьте имя заказчика: скобки, подчёркивание и служебные символы файла недопустимы.";
+    if(!problem && e.prefix==="ЦГ"){
+      const sizes=e.fields.filter(f=>f.type==="number").map(f=>Number(state[f.key]??f.initial));
+      if(sizes[0]<=sizes[1])problem="Диаметр поршня должен быть больше диаметра штока.";
+    }
     if (customer) code+="("+customer+")";
     el("result").textContent=problem?"Проверьте ввод":code || "—";
-    el("explain").textContent=problem || (e.fields.length ? title : "Задан только вид оборудования.") + (customer?" · для «"+customer+"»":"");
+    el("explain").textContent=problem?"":(e.fields.length ? title : "Задан только вид оборудования.") + (customer?" · для «"+customer+"»":"");
     drawName(code,title,problem,state,e);
   }
   preview();
@@ -181,20 +185,22 @@ function drawName(code,auto,problem,state,e) {
   const variant=(state.variant||"").replace(/^-/,"");
   const info=numberInfo(number);
   if (!e.fields.length || !e.prefix.trim()) problem="Сначала задайте параметры модели.";
-  if(e.prefix==="ЦГ") {
-    const sizes=e.fields.filter(f=>f.type==="number").map(f=>Number(state[f.key]??f.initial));
-    if (sizes[0]<=sizes[1]) problem="Диаметр поршня должен быть больше диаметра штока.";
-  }
   if (state.variant && !/^(?:0[1-9]|[1-9]\d)$/.test(variant)) problem="Исполнение должно быть от -01 до -99.";
   const error=problem || info.error || nameError(title);
   const prefix=drawingDesignation(code,number,kind,variant);
   const full=prefix+"_"+title;
+  el("jump-result").textContent=error?"Проверить ввод ↓":"К результату · "+code+" ↓";
+  el("jump-result").toggleAttribute("data-error",!!error);
+  el("check-current").disabled=!!error;
+  el("check-current").title=error?"Исправьте параметры в конструкторе":"";
+  el("copy-status").toggleAttribute("data-error",!!error);
+  el("copy-feedback").textContent="";
   el("full").textContent=error?"—":full;
-  el("copy-status").textContent=error || "Уровень "+info.level+" из 5 · Входит в "+(info.parent?code+" "+info.parent+" СБ":"—");
+  el("copy-status").textContent=error || "Уровень "+info.level+" из 5"+(info.parent?" · Входит в "+code+" "+info.parent+" СБ":"");
   const tools=el("copy-tools");tools.replaceChildren();
   for(const [text,value] of [["Копировать обозначение",prefix],["Копировать наименование",title],["Копировать полное имя",full]]) {
     const b=button(text,async()=>{
-      try {await navigator.clipboard.writeText(value);el("copy-status").textContent="Скопировано";}
+      try {await navigator.clipboard.writeText(value);el("copy-feedback").textContent="Скопировано";}
       catch {prompt("Скопируйте текст вручную",value);}
     });
     b.disabled=!!error;tools.append(b);
@@ -234,6 +240,7 @@ function checkFile(value) {
   const [designation,name,...extra]=text.split("_");
   if(extra.length || (name!==undefined && nameError(name))) return "После единственного подчёркивания укажите наименование без служебных символов.";
   const match=designation.match(/^(.+) (\d{4}\.\d{4})(-\d{2})? (СБ|ДТ)$/);
+  if (!match && / \d+\.\d+(?:-\d{2})? (СБ|ДТ)$/.test(designation)) return "Укажите четыре цифры до точки и четыре после неё. Пример — 0102.0300.";
   if (!match) return "Проверьте формат «Код 0102.0300-01 ДТ». Исполнение необязательно. Укажите СБ или ДТ после пробела.";
   const [,code,number,variant,kind]=match;
   if(variant==="-00") return "Для базового исполнения уберите -00. Допустимы исполнения -01…-99.";
@@ -256,6 +263,10 @@ function checkFile(value) {
   if (info.error) return info.error;
   return "Формат корректен. "+(e||own).name+(own&&!e?" · самостоятельная позиция":"")+" · уровень "+info.level+" из 5. Входит в "+(info.parent?code+" "+info.parent+" СБ":"—")+".";
 }
+el("filename").oninput=()=>{
+  el("verdict").replaceChildren();
+  el("verdict").className="";
+};
 el("check-name").onclick=()=>{
   const verdict=el("verdict");
   verdict.textContent=checkFile(el("filename").value);

@@ -23,6 +23,7 @@ async function showComponents(){
       menu.append(choice);
     }
   }
+  compactPicker(menu,"Вид комплектующих");
   const host=componentViews.get(active.id)||node("div");
   target.replaceChildren(...(tools.length>1?[menu,host]:[host]));
   if(componentViews.has(active.id))return;
