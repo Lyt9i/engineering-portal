@@ -191,7 +191,53 @@ assert.deepEqual(seals.P2.find(r=>r[0]==="P2-100"),["P2-100",100,85.7,6.3,10,0,2
 assert.deepEqual(seals.UR.filter(r=>r[1]===50).map(r=>r[2]),[60,65]);
 assert(!seals.RG1.some(r=>r[0]==="RG1-100-105-12,5"));
 assert.deepEqual(seals.O.find(r=>r[1]==="3,00").slice(2,5),["2,3±0,12",4,89]);
-for(const id of ["gost-13942-86","gost-13943-86","gost-23360-78","gost-10549-80","rgc-seals"]){
+const rings9833=JSON.parse(read("modules/components/seals/gost-9833-73/data.json"));
+{
+  const {spec,rows,threads,cone,extraFaces}=rings9833;
+  const byCode=new Map(rows.map(r=>[r.code,r]));
+  assert.equal(rows.length,560);
+  assert.equal(byCode.size,560);
+  assert.deepEqual(Object.keys(spec).map(s=>rows.filter(r=>r.s===+s).length),[5,56,93,66,107,77,90,19,47]);
+  function checkRef([page,y],start,end){
+    assert(Number.isInteger(page)&&page>=start&&page<=end);
+    assert(Math.abs(y)>0&&Math.abs(y)<1800);
+    if(y<0)assert(page>=46&&page<=54);
+  }
+  for(const r of rows){
+    assert.deepEqual(r.code.split("-").map(n=>Number(n.replace(",","."))),[r.d,r.D,r.s]);
+    assert(r.D>r.d&&r.tol>0&&spec[r.s]);
+    assert(r.id>0||r.id===null&&r.review);
+    checkRef(r.ring,4,21);
+    checkRef(r.radial,26,44);
+    if(r.conflict)checkRef(r.conflict,45,54);
+    for(const seat of [r.static,r.mobile].filter(Boolean)){
+      assert(seat[0]===null||seat[0]<r.D);
+      assert(seat[1]===null||seat[1]>r.d);
+    }
+  }
+  assert.equal(rows.filter(r=>r.avoid).length,174);
+  assert.equal(rows.filter(r=>!r.mobile).length,26);
+  assert.equal(rows.filter(r=>r.face).length,530);
+  assert.deepEqual(extraFaces.map(r=>r.code),["030-034-19","108-113-58"]);
+  for(const r of [...rows.filter(r=>r.face),...extraFaces]){
+    checkRef(r.face,45,54);
+    assert(r.outer>r.inner&&spec[r.s].h>0);
+  }
+  assert.equal(threads.length,20);
+  assert.equal(threads.filter(t=>!byCode.has(t.code)).length,3);
+  for(const t of threads)checkRef(t.thread,56,56);
+  assert.deepEqual(cone.map(r=>r.section),Object.keys(spec).map(s=>s/10));
+  for(const r of cone)checkRef(r.cone,55,55);
+  assert.equal(byCode.get("003,5-006,5-19").id,3.2);
+  assert.deepEqual(byCode.get("050-056-36").static,[50.4,55.6]);
+  assert.equal(byCode.get("070-080-58").id,null);
+  assert.equal(byCode.get("022-025-19").mobile[1],null);
+  assert.equal(byCode.get("056-061-30").static[0],null);
+  assert.equal(byCode.get("082-095-75").mobile[0],null);
+  assert.equal(byCode.get("450-465-85").static[0],null);
+  assert.equal(byCode.get("500-515-85").id,493.5);
+}
+for(const id of ["gost-13942-86","gost-13943-86","gost-23360-78","gost-10549-80","gost-9833-73","rgc-seals"]){
   const single=catalog.map(t=>t.kind==="component"?{...t,enabled:t.id===id}:t);
   const tool=single.find(t=>t.id===id);
   assert(store.scripts(single).includes(tool.module));
@@ -222,4 +268,4 @@ if(process.argv.includes("--migration")){
   assert.equal(fs.readFileSync("assets/logo/cuberpress.jpg").toString("base64"),old.match(/id="brand".*?base64,([^"]+)/)[1]);
   console.log("Исходные записи, порядок, все снимки, логотип и таблица ГОСТа совпали.");
 }
-console.log("Оборудование:",guide.equipment.length,"Разделы:",guide.sections.length,"Инструкции:",guide.topics.length,"Макросы:",guide.macros.length,"Снимки:",store.photos(guide).length,"Типоразмеры колец:",rows.length+internal.length,"Сечения шпонок:",keys.sections.length);
+console.log("Оборудование:",guide.equipment.length,"Разделы:",guide.sections.length,"Инструкции:",guide.topics.length,"Макросы:",guide.macros.length,"Снимки:",store.photos(guide).length,"Стопорные кольца:",rows.length+internal.length,"Уплотнительные кольца:",rings9833.rows.length,"Сечения шпонок:",keys.sections.length);
