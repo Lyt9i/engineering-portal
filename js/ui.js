@@ -21,6 +21,8 @@ function labeled(parent, name, input) {
 }
 const paths = {
   more:"M5 12h.2M12 12h.2M19 12h.2",
+  hydraulics:"M3 7h13v10H3ZM8 7v10M8 12h13M5 7V4m9 3V4",
+  external:"M14 4h6v6M20 4 10 14M10 5H4v15h15v-6",
   download:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
   home:"M3 10 12 3l9 7v11h-7v-7h-4v7H3Z",
   book:"M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15",

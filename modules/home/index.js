@@ -38,7 +38,8 @@ function home() {
   change();
   cylinderSize.disconnect();
   cylinderSize.observe(el("cutaway"));
-  const quick=el("quick");quick.replaceChildren();
+  const quick=node("div",undefined,"quick-grid");
+  el("quick").replaceChildren(quick);
   function list(title,key,action) {
     const card=node("section",undefined,"quick-card");
     const heading=linkButton(title,action,key);
@@ -65,9 +66,17 @@ function home() {
     const picker=list("Комплектующие","ring",()=>go("components"));
     for(const tool of parts)shortcut(picker,tool.name,()=>go("components",tool.id));
   }
-  if(!operations.length)return;
-  const calc=list("Расчёты","calc",()=>go("calc"));
-  operations.forEach((op,i)=>shortcut(calc,op.name,()=>go("calc",i)));
+  if(operations.length){
+    const calc=list("Расчёты","calc",()=>go("calc"));
+    operations.forEach((op,i)=>shortcut(calc,op.name,()=>go("calc",i)));
+  }
+  const hydro=hydroTool();
+  if(hydro){
+    const link=linkButton(hydro.category,()=>go("hydraulics"),"hydraulics");
+    link.className="quick-title hydro-shortcut";
+    link.append(node("span",hydro.name),icon("arrow"));
+    el("quick").append(link);
+  }
 }
 
 const cylinderSize=new ResizeObserver(([entry])=>{

@@ -30,7 +30,10 @@
   #finder kbd{display:none}
   #matches{position:fixed;inset:56px 8px auto;max-height:calc(100dvh - 72px)}
   h1{margin-bottom:16px}h2{font-size:20px}
-  #hero{grid-template-columns:1fr}
+  #hero,.hydro-card{grid-template-columns:1fr}
+  .hydro-card .primary{width:100%}
+  .hydro-card .blueprint{padding:16px}
+  .hydro-shortcut{padding:14px 20px}
   .sample-text{padding:20px}
   #demo-code{font-size:clamp(26px,7vw,34px);margin-bottom:16px}
   #demo-fields{gap:8px}
@@ -80,6 +83,8 @@
   #copy-tools button{min-height:42px}
 }
 @media(max-width:375px){
+  .hydro-shortcut{display:grid;grid-template-columns:auto 1fr auto;row-gap:2px}
+  .hydro-shortcut span{grid-row:2;grid-column:2}
   :root{--gutter:12px}
   .sample-text{padding:16px 12px}
   #topbar{gap:4px;padding-inline:4px}

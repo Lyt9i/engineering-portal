@@ -79,6 +79,8 @@ function initSearch() {
       add(tool.name+" · "+tool.standard,"Подбор комплектующих", [tool.category,...tool.keywords],()=>go("components",tool.id));
     }
     operations.forEach((op,i)=>add(op.name,"Расчёты",[...op.fields.map(f=>f[0]),...(op.keywords||[])],()=>go("calc",i)));
+    const hydro=hydroTool();
+    if(hydro)add(hydro.name,hydro.category,hydro.keywords,()=>go("hydraulics"));
     matches.append(...ranked.flat());
     if(!matches.childElementCount)matches.append(node("p","Ничего не найдено. Попробуйте другой запрос."));
   }

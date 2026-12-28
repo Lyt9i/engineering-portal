@@ -71,7 +71,24 @@ async function test(){
     await page.keyboard.press("Enter");
     await checkClosed();
     assert(await page.locator("#pdm").isVisible());
+    await nav("Главная");
+    await page.locator("#quick").getByRole("button",{name:/Гидравлика/}).click();
+    const launch=page.getByRole("link",{name:"Запустить редактор"});
+    assert.equal(await launch.getAttribute("href"),"https://lyt9i.github.io/cuberpress-hydro/");
+    assert.equal(await launch.getAttribute("target"),"_blank");
+    for(const term of ["Куберпресс Гидро","Cuberpress Hydro","гидросхемы"]){
+      await nav("Главная");
+      await q.click();
+      await q.fill(term);
+      await q.press("Enter");
+      await checkClosed();
+      assert(await launch.isVisible());
+    }
     await page.setViewportSize({width:375,height:780});
+    await page.click("#menu");
+    await nav("Гидравлика");
+    assert(await launch.isVisible());
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.click("#menu");
     assert(await page.locator("#navigation button:focus").count());
     await page.keyboard.press("Escape");

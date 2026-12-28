@@ -37,7 +37,7 @@
 body:has(#components:focus-within){overscroll-behavior:contain}
 
 /* Главная. Параметры и разрез */
-#hero{display:grid;grid-template-columns:minmax(360px,39%) 1fr;border:1px solid var(--line);background:var(--surface);border-radius:16px;overflow:hidden}
+#hero,.hydro-card{display:grid;grid-template-columns:minmax(360px,39%) 1fr;border:1px solid var(--line);background:var(--surface);border-radius:16px;overflow:hidden}
 .sample-text{align-self:center;min-width:0;padding:28px clamp(20px,2vw,32px)}
 #demo-name{font-size:17px;font-weight:500}
 #demo-code{display:block;font:600 clamp(28px,2.7vw,44px)/1.2 var(--mono);letter-spacing:-.035em;color:var(--blue);overflow-wrap:anywhere;margin:4px 0 20px}
@@ -55,7 +55,8 @@ body:has(#components:focus-within){overscroll-behavior:contain}
 .blueprint figcaption{position:absolute;bottom:12px;right:20px;font-size:12px;color:#c5ded5}
 .blueprint:has([hidden]) figcaption{position:static;font-size:15px}
 .quick-heading{margin:28px 0 12px;font-size:20px}
-.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));background:var(--surface);border:1px solid var(--line);border-radius:12px}
+#quick{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
 .quick-card{min-width:0;padding:16px}
 .quick-card+.quick-card{border-left:1px solid var(--line)}
 .quick-title,.shortcut{display:flex;align-items:center;text-align:left;width:100%;gap:8px;overflow-wrap:anywhere;padding:8px}
@@ -65,6 +66,13 @@ body:has(#components:focus-within){overscroll-behavior:contain}
 .shortcut{min-height:40px;justify-content:space-between;font-size:14px;line-height:1.4;border-radius:6px}
 .shortcut code{font-size:14px;color:var(--blue);font-weight:600}
 .quick-card .empty{padding:8px}
+.hydro-shortcut{border-top:1px solid var(--line);border-bottom:0;margin:0;padding:16px 24px}
+.hydro-shortcut span{font-size:14px;font-weight:400;color:var(--muted)}
+.hydro-card h2{color:var(--blue);font-size:clamp(24px,2.1vw,32px);margin-bottom:12px}
+.hydro-card .primary{margin:20px 0 8px;padding:12px 20px;font-size:15px}
+.hydro-card small{display:block;font-size:13px}
+.hydro-card .blueprint{padding:24px}
+.hydro-card .blueprint svg{width:100%;height:auto;max-width:680px;stroke:#c5e7db;stroke-width:1.25}
 
 /* Выбор инструмента и конструктор */
 .compact-picker{display:none}

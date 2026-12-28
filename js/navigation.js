@@ -30,6 +30,7 @@ function tabBars() {
   }));
 }
 const currentSection=()=>data.sections.find(c=>c.id===chapter);
+const hydroTool=()=>catalog.find(t=>t.enabled && t.kind==="hydraulics");
 const viewing=t=>editing || !t.hidden;
 function menu(show) {
   el("rail").classList.toggle("open",show);
@@ -79,6 +80,8 @@ function refreshNav() {
   nav.append(node("h3","Инструменты"));
   item("Макросы","macro","macros");
   if(operations.length)item("Расчёты","calc","calc");
+  const hydro=hydroTool();
+  if(hydro)item(hydro.category,"hydraulics","hydraulics");
   if(catalog.some(t=>t.enabled && t.kind==="component"))item("Подбор комплектующих","ring","components");
   item("История изменений","time","history");
   if (currentSection()) el("chapter-title").textContent=currentSection().name;
@@ -88,6 +91,7 @@ function render() {
   if (!currentSection() && data.sections.length) chapter=data.sections[0].id;
   if (page==="pdm" && !currentSection()) page="home";
   if (page==="bin" && !editing) page="home";
+  if (page==="hydraulics" && !hydroTool()) page="home";
   group=Math.min(group,data.equipment.length-1);
   if(!editing && data.topics[topic]?.hidden) sub="";
   document.querySelectorAll(".view").forEach(view=>view.hidden=view.id!==page);
@@ -99,6 +103,7 @@ function render() {
   if (page==="home") home();
   if (page==="pdm") {sectionEditor();readTopic();editTopic();}
   if (page==="calc" && operations.length) calculators();
+  if (page==="hydraulics") showHydraulics(hydroTool());
   if (page==="components") showComponents();
   if (page==="macros") library();
   if (page==="history") historyView();

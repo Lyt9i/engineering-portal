@@ -34,6 +34,16 @@
     "enabled": true
   },
   {
+    "id": "cuberpress-hydro",
+    "kind": "hydraulics",
+    "category": "Гидравлика",
+    "name": "Куберпресс Гидро",
+    "module": "modules/hydraulics/index.js",
+    "url": "https://lyt9i.github.io/cuberpress-hydro/",
+    "keywords": ["Cuberpress Hydro", "cuberpress-hydro", "редактор гидравлических схем", "гидросхемы", "симуляция", "спецификация", ".pstn"],
+    "enabled": true
+  },
+  {
     "id": "gost-13942-86",
     "name": "Наружные стопорные кольца",
     "kind": "component",
